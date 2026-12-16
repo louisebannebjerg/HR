@@ -308,15 +308,72 @@ function currentW6Year(){return new Date().getFullYear();}
 function nextW6Year(){return currentW6Year()+1;}
 function fmtVacYear(y){return y+'/'+(y+1);}
 function fmtW6Year(y){return ''+y;}
-function getEmpW6Budget(emp, year){
-  // Returnerer budget for 6. ferieuge for et givet kalenderår.
-  // Falder tilbage til emp.week6Hours hvis intet er sat for året.
+// ------------------------------------------------------------
+// OVERFØRSEL AF UBRUGTE 6. FERIEUGE-TIMER
+// Slås til/fra under Årsafslutning. Når den er slået til, lægges
+// det der var tilbage sidste år oven i årets grundbudget:
+//
+//   budget(år) = grundbudget(år) + rest(år-1)
+//   rest(år)   = max(0, budget(år) - brugt(år))
+//
+// Resten regnes ud hver gang siden vises, så tallet retter sig
+// selv, hvis der kommer flere registreringer ind i december.
+// Minus overføres ikke — har nogen brugt mere end deres budget,
+// står resten til 0.
+// ------------------------------------------------------------
+let W6_CARRY_ENABLED=false;
+const W6_CARRY_MAX_DEPTH=5;
+
+function getEmpW6Base(emp, year){
+  // Det tal administrator har tastet ind for året (uden overførsel).
   if(!emp)return 0;
   if(emp.week6HoursByYear&&emp.week6HoursByYear[year]!==undefined){
     return parseFloat(emp.week6HoursByYear[year])||0;
   }
   return parseFloat(emp.week6Hours)||0;
 }
+function getEmpW6UsedForCarry(emp, year){
+  // Tæller ALLE godkendte 6. ferieuge-timer i året — også arkiverede.
+  // Nulstilling under Årsafslutning skjuler registreringerne, men
+  // timerne er stadig brugt, og må ikke dukke op igen som rest.
+  if(!emp||!Array.isArray(allRequests))return 0;
+  return allRequests
+    .filter(r=>r.userId===emp.id&&r.type==='week6'&&r.status==='approved'&&getW6YearOf(r.from)===year)
+    .reduce((sum,r)=>sum+(r.hours||r.days*7.4||0),0);
+}
+function getEmpW6Carry(emp, year, depth){
+  // Rest fra året før. depth bremser kæden, så vi ikke regner
+  // uendeligt langt tilbage i tiden.
+  if(!W6_CARRY_ENABLED||!emp)return 0;
+  const d=(depth===undefined)?W6_CARRY_MAX_DEPTH:depth;
+  if(d<=0)return 0;
+  const prev=year-1;
+  // Der overføres kun fra et år, der rent faktisk har fået tildelt et
+  // budget. Uden denne bremse ville kæden løbe baglæns gennem år uden
+  // registreringer og lægge et "ubrugt" budget til for hvert af dem.
+  if(!emp.week6HoursByYear||emp.week6HoursByYear[prev]===undefined)return 0;
+  const prevBudget=getEmpW6Base(emp,prev)+getEmpW6Carry(emp,prev,d-1);
+  const rest=prevBudget-getEmpW6UsedForCarry(emp,prev);
+  return rest>0?Math.round(rest*100)/100:0;
+}
+function getEmpW6Budget(emp, year){
+  // Samlet budget: grundbudget + eventuel overførsel.
+  if(!emp)return 0;
+  return Math.round((getEmpW6Base(emp,year)+getEmpW6Carry(emp,year))*100)/100;
+}
+async function loadW6Carry(){
+  try{
+    const doc=await db.collection('settings').doc('week6carry').get();
+    W6_CARRY_ENABLED=doc.exists&&doc.data().enabled===true;
+  }catch(e){console.error('loadW6Carry error:',e);}
+}
+async function toggleW6Carry(on){
+  W6_CARRY_ENABLED=!!on;
+  try{
+    await db.collection('settings').doc('week6carry').set({enabled:W6_CARRY_ENABLED,updatedAt:new Date().toISOString()});
+  }catch(e){toast('Kunne ikke gemme: '+e.message);return;}
+  toast(W6_CARRY_ENABLED?'Overførsel slået til ✓':'Overførsel slået fra ✓');
+  render();}
 // ============================================================
 // BIRTHDAY & JUBILEE HELPERS
 // ============================================================
@@ -606,6 +663,7 @@ auth.onAuthStateChanged(async user => {
     currentUser = emp;
     await loadAllRequests();
     await loadWeek6Hours();
+    await loadW6Carry();
     await loadEmpDates();
     await loadFritvalgList();
     await loadOvertimeList();
@@ -2866,7 +2924,14 @@ function renderYearEnd(){
   </div>
   <div class="card">
     <div class="sec-title">6. ferieuge – indstil timer pr. medarbejder</div>
-    <div class="info-box info-box-warning" style="margin-bottom:14px">Her kan du indstille det maksimale antal timer for 6. ferieuge for hver medarbejder for de to aktuelle kalenderår. Inkl. eventuelle overførte timer fra sidste år.</div>
+    <div class="info-box info-box-warning" style="margin-bottom:14px">Her indstiller du grundbudgettet for 6. ferieuge pr. medarbejder for de to aktuelle kalenderår.</div>
+    <label style="display:flex;align-items:flex-start;gap:10px;padding:12px 14px;background:${W6_CARRY_ENABLED?'#f0fbf7':'#f9f9f7'};border:1px solid ${W6_CARRY_ENABLED?'#d6f0e3':'#e0e0da'};border-radius:10px;margin-bottom:14px;cursor:pointer">
+      <input type="checkbox" ${W6_CARRY_ENABLED?'checked':''} onchange="toggleW6Carry(this.checked)" style="width:18px;height:18px;accent-color:#1d9e75;cursor:pointer;margin:0;flex-shrink:0">
+      <span>
+        <span style="font-size:13px;font-weight:600;color:#1a1a1a;display:block">Overfør ubrugte timer til næste år automatisk</span>
+        <span style="font-size:12px;color:#888;display:block;margin-top:2px">Det der er tilbage ved årets udgang lægges oven i næste års grundbudget. Tallet regnes ud løbende, så det retter sig selv, hvis der kommer flere registreringer ind. Har nogen brugt mere end deres budget, overføres der 0 — minus følger ikke med.</span>
+      </span>
+    </label>
     <div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid #f0f0eb;font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:0.5px">
       <div>Medarbejder</div>
       <div style="text-align:right;min-width:120px">${fmtW6Year(currentW6Year())}</div>
@@ -2875,24 +2940,32 @@ function renderYearEnd(){
     ${emps.map(emp=>{
       const ci=empIndex(emp.id);
       const {bg,tc}=empColor(ci>=0?ci:0);
-      const curBudget=getEmpW6Budget(emp,currentW6Year());
-      const nextBudget=getEmpW6Budget(emp,nextW6Year());
+      const curBudget=getEmpW6Base(emp,currentW6Year());
+      const nextBudget=getEmpW6Base(emp,nextW6Year());
+      const curCarry=getEmpW6Carry(emp,currentW6Year());
+      const nextCarry=getEmpW6Carry(emp,nextW6Year());
       return`<div style="display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #f5f5f0">
         <div style="display:flex;align-items:center;gap:10px">
           <div class="av" style="background:${bg};color:${tc}">${emp.initials}</div>
           <div style="font-size:13px;font-weight:500;color:#1a1a1a">${emp.name}</div>
         </div>
-        <div style="display:flex;align-items:center;gap:6px;min-width:120px;justify-content:flex-end">
-          <input type="number" min="0" max="500" step="0.5" value="${curBudget}"
-            style="width:80px;border:1px solid #e0e0da;border-radius:8px;padding:6px 10px;font-size:13px;text-align:right"
-            onchange="saveWeek6HoursForYear('${emp.id}',${currentW6Year()},this.value)">
-          <span style="font-size:11px;color:#aaa">t</span>
+        <div style="min-width:120px;text-align:right">
+          <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+            <input type="number" min="0" max="500" step="0.5" value="${curBudget}"
+              style="width:80px;border:1px solid #e0e0da;border-radius:8px;padding:6px 10px;font-size:13px;text-align:right"
+              onchange="saveWeek6HoursForYear('${emp.id}',${currentW6Year()},this.value)">
+            <span style="font-size:11px;color:#aaa">t</span>
+          </div>
+          ${curCarry>0?`<div style="font-size:11px;color:#1d9e75;margin-top:3px">+ ${curCarry}t overført · i alt ${Math.round((curBudget+curCarry)*100)/100}t</div>`:''}
         </div>
-        <div style="display:flex;align-items:center;gap:6px;min-width:120px;justify-content:flex-end">
-          <input type="number" min="0" max="500" step="0.5" value="${nextBudget}"
-            style="width:80px;border:1px solid #e0e0da;border-radius:8px;padding:6px 10px;font-size:13px;text-align:right"
-            onchange="saveWeek6HoursForYear('${emp.id}',${nextW6Year()},this.value)">
-          <span style="font-size:11px;color:#aaa">t</span>
+        <div style="min-width:120px;text-align:right">
+          <div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+            <input type="number" min="0" max="500" step="0.5" value="${nextBudget}"
+              style="width:80px;border:1px solid #e0e0da;border-radius:8px;padding:6px 10px;font-size:13px;text-align:right"
+              onchange="saveWeek6HoursForYear('${emp.id}',${nextW6Year()},this.value)">
+            <span style="font-size:11px;color:#aaa">t</span>
+          </div>
+          ${nextCarry>0?`<div style="font-size:11px;color:#1d9e75;margin-top:3px">+ ${nextCarry}t overført · i alt ${Math.round((nextBudget+nextCarry)*100)/100}t</div>`:''}
         </div>
       </div>`;}).join('')}
   </div>`;}
