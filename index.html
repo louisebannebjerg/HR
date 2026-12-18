@@ -3797,7 +3797,8 @@ function schCheckDay(day){
     const wkNow=SCH_CACHE[window._schWeek];
     if(wkNow&&SCH_DAYS.some(dk=>wkNow.days[dk]&&!wkNow.days[dk].lukket&&schDentistNames(wkNow.days[dk]).some(n=>schSameName(n,a.person))))return;
     const emp=schEmpByName(a.person);
-    if(emp&&schHrAbsence(emp.id,ds).length===0)issues.push({lvl:'info',person:a.person,txt:a.person+' har '+a.type+' i planen, men intet er registreret i HR'});
+    if(emp&&typeof asbRole==='function'&&asbRole(emp)==='tl')return;
+    if(emp&&schHrAbsence(emp.id,ds).length===0)issues.push({lvl:'info',person:a.person,empId:emp.id,abs:a,dato:ds,txt:a.person+' har '+a.type+(a.note?' ('+a.note+')':'')+' i planen, men intet er registreret i HR'});
   });
   return issues;}
 function schIssuePersons(issues,lvls){
@@ -3925,12 +3926,18 @@ function schIssuesHtml(wk){
   let all=[];
   SCH_DAYS.forEach(dk=>{schCheckDay(wk.days[dk]).forEach(i=>all.push({...i,dk}));});
   const f=all.filter(i=>i.lvl==='fejl'),a=all.filter(i=>i.lvl==='advarsel'),inf=all.filter(i=>i.lvl==='info');
+  window._schInfo=inf;
   const line=(i,bg,bd,tc)=>'<div style="background:'+bg+';border:1px solid '+bd+';color:'+tc+';border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.45;margin-bottom:6px"><b>'+SCH_DAYNAMES[i.dk]+':</b> '+esc(i.txt)+'</div>';
   return'<div class="card"><div class="sec-title">Regeltjek'+(f.length?' <span class="sec-sub" style="color:#a32020">'+f.length+' skal løses</span>':' <span class="sec-sub" style="color:#2d7a1f">ingen fejl</span>')+'</div>'
     +(f.length+a.length===0?'<div style="font-size:13px;color:#2d7a1f">✓ Alle tandlæger har assistent, receptionen er bemandet, ingen står to steder, og fraværet stemmer med HR.</div>':'')
     +f.map(i=>line(i,'#fde8e8','#f5b8b8','#a32020')).join('')
     +a.map(i=>line(i,'#fef9e8','#f5dfa0','#8a6a00')).join('')
-    +(inf.length?'<details style="margin-top:10px"><summary style="font-size:12px;color:#666;cursor:pointer;padding:4px 0">'+inf.length+' fraværsdag'+(inf.length!==1?'e':'')+' i planen er ikke registreret i HR – vis</summary><div style="margin-top:6px">'+inf.map(i=>line(i,'#f5f5f0','#e5e5e0','#555')).join('')+'</div></details>':'')
+    +(inf.length?'<details'+(window._schInfoOpen?' open':'')+' ontoggle="window._schInfoOpen=this.open" style="margin-top:10px"><summary style="font-size:12px;color:#666;cursor:pointer;padding:4px 0">'+inf.length+' fraværsdag'+(inf.length!==1?'e':'')+' i planen er ikke registreret i HR – vis</summary><div style="margin-top:6px">'
+      +inf.map((i,ii)=>'<div style="background:#f5f5f0;border:1px solid #e5e5e0;color:#555;border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.45;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+        +'<span style="flex:1;min-width:200px"><b>'+SCH_DAYNAMES[i.dk]+':</b> '+esc(i.txt)+'</span>'
+        +'<button class="btn-sm" style="background:#6c63d4;color:white;border-color:#6c63d4" onclick="schOpenHrReg('+ii+')">Registrér</button>'
+        +'<button class="btn-sm" onclick="openEmpFromSidebar(\''+i.empId+'\')">Gå til medarbejder</button></div>').join('')
+      +'</div></details>':'')
     +'</div>';}
 
 // ------------------------------------------------------------
@@ -4604,6 +4611,78 @@ async function chatSendEmp(){
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('SW:',e));});
 }
+
+// ------------------------------------------------------------
+// Registrér fravær fra planen i HR (fra "Til opfølgning")
+// Forudfylder type, datoer (sammenhængende dage samme uge) og
+// timer (ud fra tidsrum i planens note, fx "12.30-14.00").
+// ------------------------------------------------------------
+const SCH_HR_OPTS=[
+  {v:'vacation',l:'Ferie',hours:false},
+  {v:'week6',l:'6. ferieuge',hours:true},
+  {v:'fritvalg',l:'Fritvalgskonto',hours:true},
+  {v:'flex',l:'Afspadsering',hours:true},
+  {v:'course',l:'Kursusdag',hours:false},
+  {v:'other',l:'Andet fravær',hours:false}
+];
+function schDefaultHrType(t){return{'fri/ferie':'vacation','fritvalg':'fritvalg','kursus':'course','afspadsering':'flex'}[t]||'other';}
+function schHoursFromNote(note){
+  const m=String(note||'').match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
+  if(!m)return null;
+  const h=((+m[3])*60+(+m[4])-(+m[1])*60-(+m[2]))/60;
+  return h>0?Math.round(h*100)/100:null;}
+function schOpenHrReg(ii){
+  const it=(window._schInfo||[])[ii];if(!it)return;
+  const wk=SCH_CACHE[window._schWeek];
+  // Udvid til sammenhængende dage med samme fravær, der heller ikke er registreret
+  let to=it.dato;
+  const start=SCH_DAYS.indexOf(it.dk);
+  for(let k=start+1;k<SCH_DAYS.length;k++){
+    const d=wk.days[SCH_DAYS[k]];
+    if(!d||d.lukket)break;
+    const same=(d.fravaer||[]).some(x=>schSameName(x.person,it.person)&&x.type===it.abs.type);
+    if(!same||schHrAbsence(it.empId,d.dato).length)break;
+    to=d.dato;
+  }
+  const def=schDefaultHrType(it.abs.type);
+  const hrs=schHoursFromNote(it.abs.note);
+  window._schHrReg={empId:it.empId,person:it.person};
+  schModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
+    +'<div style="font-size:15px;font-weight:600">Registrér i HR · '+esc(it.person)+'</div><button class="btn-sm" onclick="schCloseModal()">Luk</button></div>'
+    +'<div class="info-box info-box-info" style="margin-bottom:12px">I planen: '+esc(it.abs.type)+(it.abs.note?' · '+esc(it.abs.note):'')+'</div>'
+    +'<div class="form-group"><label class="form-label" for="hr-type">Type</label><select id="hr-type" onchange="schHrTypeChange()">'
+    +SCH_HR_OPTS.map(o=>'<option value="'+o.v+'"'+(o.v===def?' selected':'')+'>'+o.l+'</option>').join('')+'</select></div>'
+    +'<div id="hr-other-field" class="form-group" style="display:'+(def==='other'?'block':'none')+'"><label class="form-label" for="hr-other">Hvad slags fravær</label><select id="hr-other"><option value="andet">Andet</option><option value="laege">Læge</option><option value="sygehus">Sygehus</option><option value="boern">Børn</option></select></div>'
+    +'<div class="form-row"><div class="form-group"><label class="form-label" for="hr-from">Fra dato</label><input type="date" id="hr-from" value="'+it.dato+'"></div>'
+    +'<div class="form-group"><label class="form-label" for="hr-to">Til dato</label><input type="date" id="hr-to" value="'+to+'"></div></div>'
+    +'<div id="hr-hours-field" class="form-group" style="display:'+(SCH_HR_OPTS.find(o=>o.v===def).hours?'block':'none')+'"><label class="form-label" for="hr-hours">Timer</label><input type="number" id="hr-hours" step="0.25" min="0" value="'+(hrs||'')+'" placeholder="fx 7.4"></div>'
+    +'<div class="form-group"><label class="form-label" for="hr-note">Bemærkning</label><input type="text" id="hr-note" value="Fra arbejdsplanen, uge '+schParseKey(window._schWeek).w+'"></div>'
+    +'<div style="display:flex;gap:8px"><button class="btn btn-primary" style="flex:1" onclick="schSubmitHrReg()">Registrér som godkendt</button>'
+    +'<button class="btn btn-secondary" style="flex:1" onclick="schCloseModal();openEmpFromSidebar(\''+it.empId+'\')">Gå til medarbejder</button></div>');}
+function schHrTypeChange(){
+  const t=document.getElementById('hr-type').value;
+  document.getElementById('hr-hours-field').style.display=SCH_HR_OPTS.find(o=>o.v===t).hours?'block':'none';
+  document.getElementById('hr-other-field').style.display=t==='other'?'block':'none';}
+async function schSubmitHrReg(){
+  const st=window._schHrReg;if(!st)return;
+  const emp=getEmpById(st.empId);if(!emp){toast('Medarbejderen findes ikke i HR');return;}
+  const type=document.getElementById('hr-type').value;
+  const from=document.getElementById('hr-from').value,to=document.getElementById('hr-to').value;
+  const opt=SCH_HR_OPTS.find(o=>o.v===type);
+  const hours=parseFloat(document.getElementById('hr-hours').value||0);
+  const note=(document.getElementById('hr-note').value||'').trim();
+  if(!from||!to){toast('Vælg datoer');return;}
+  if(to<from){toast('Slutdato skal være efter startdato');return;}
+  if(opt.hours&&!(hours>0)){toast('Skriv antal timer');return;}
+  const req={userId:emp.id,userName:emp.name,type,from,to,days:calcDays(from,to),hours:opt.hours?hours:null,note,
+    status:'approved',createdAt:new Date().toISOString(),registeredByAdmin:true};
+  if(type==='other')req.otherType=document.getElementById('hr-other').value;
+  try{await saveRequest(req);}catch(e){toast('Kunne ikke gemme: '+e.message);return;}
+  allRequests.push(req);
+  schCloseModal();
+  toast(opt.l+' registreret for '+emp.name.split(' ')[0]+' ✓');
+  window._schInfoOpen=true;
+  render();}
 </script>
 </body>
 </html>
