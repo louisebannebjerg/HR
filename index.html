@@ -3918,7 +3918,7 @@ function schGridHtml(key,wk,mode){
       });
     });
     if(day.praktikant)c+='<div class="sch-abs-chip sch-abs-soft"><b>'+esc(day.praktikant.person)+'</b> praktikant</div>';
-    h+='<div class="sch-c sch-absrow">'+(c||'<span style="color:#bbb">–</span>')+'</div>';
+    h+='<div class="sch-c sch-absrow'+(mode==='admin'?' sch-click':'')+'"'+(mode==='admin'?' onclick="schOpenAbsEdit(\''+dk+'\')" title="Klik for at rette fraværet i planen"':'')+'>'+(c||'<span style="color:#bbb">–</span>')+'</div>';
   });
   h+='</div></div>';
   return h;}
@@ -4683,6 +4683,50 @@ async function schSubmitHrReg(){
   toast(opt.l+' registreret for '+emp.name.split(' ')[0]+' ✓');
   window._schInfoOpen=true;
   render();}
+
+// ------------------------------------------------------------
+// Ret planens fraværsliste for én dag (admin) – samme måde som
+// vagterne: klik på feltet, ret/slet/tilføj, Gem. Logges.
+// HR-registreringer vises kun til orientering og rettes i HR.
+// ------------------------------------------------------------
+const SCH_PLAN_ABS_TYPES=['fri/ferie','fast fri','fritvalg','kursus','afspadsering','hjemmearbejde','barsel','syg','barn syg','andet'];
+function schOpenAbsEdit(dk){
+  const wk=SCH_CACHE[window._schWeek];if(!wk)return;
+  const day=wk.days[dk];if(!day||day.lukket)return;
+  window._schAbsEdit={dk,draft:JSON.parse(JSON.stringify(day.fravaer||[]))};
+  schRenderAbsEdit();}
+function schRenderAbsEdit(){
+  const st=window._schAbsEdit;if(!st)return;
+  const day=SCH_CACHE[window._schWeek].days[st.dk];
+  const hr=[];
+  EMPLOYEES.filter(e=>e.id!=='test').forEach(e=>schHrAbsence(e.id,day.dato).forEach(r=>hr.push(e.name.split(' ')[0]+': '+schHrLabel(r))));
+  schModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'
+    +'<div style="font-size:15px;font-weight:600">Fravær i planen · '+SCH_DAYNAMES[st.dk]+' '+schShortDate(day.dato)+'</div>'
+    +'<button class="btn-sm" onclick="schCloseModal()">Luk</button></div>'
+    +'<div style="font-size:12px;color:#888;margin-bottom:12px">Note er valgfri, fx et tidsrum som 12.30-14.00.</div>'
+    +(st.draft.length?'':'<div style="font-size:13px;color:#888;margin-bottom:8px">Ingen fravær i planen denne dag.</div>')
+    +st.draft.map((a,i)=>'<div style="display:grid;grid-template-columns:1.2fr 1.1fr 1.2fr auto;gap:6px;margin-bottom:6px;align-items:center">'
+      +'<input type="text" list="sch-persons" aria-label="Person" placeholder="Person" value="'+esc(a.person||'')+'" onchange="window._schAbsEdit.draft['+i+'].person=this.value.trim()">'
+      +'<select aria-label="Type" onchange="window._schAbsEdit.draft['+i+'].type=this.value">'
+        +SCH_PLAN_ABS_TYPES.concat(SCH_PLAN_ABS_TYPES.includes(a.type)?[]:[a.type]).map(t=>'<option'+(t===a.type?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+      +'<input type="text" aria-label="Note" placeholder="Note" value="'+esc(a.note||'')+'" onchange="window._schAbsEdit.draft['+i+'].note=this.value.trim()">'
+      +'<button class="btn-sm btn-danger" aria-label="Fjern" onclick="window._schAbsEdit.draft.splice('+i+',1);schRenderAbsEdit()">✕</button></div>').join('')
+    +'<button class="btn-sm" onclick="window._schAbsEdit.draft.push({person:\'\',type:\'fri/ferie\'});schRenderAbsEdit()">+ Tilføj</button>'
+    +(hr.length?'<div style="margin-top:14px;font-size:12px;color:#1a4fa8;background:#e8f0fd;border-radius:8px;padding:8px 10px"><b>Registreret i HR (rettes i HR):</b><br>'+hr.map(esc).join('<br>')+'</div>':'')
+    +schPersonList()
+    +'<div style="display:flex;gap:8px;margin-top:18px">'
+    +'<button class="btn btn-primary" style="flex:1" onclick="schSaveAbsEdit()">Gem</button>'
+    +'<button class="btn btn-secondary" style="flex:1" onclick="schCloseModal()">Annuller</button></div>');}
+async function schSaveAbsEdit(){
+  const st=window._schAbsEdit;if(!st)return;
+  const key=window._schWeek,wk=SCH_CACHE[key],day=wk.days[st.dk];
+  const clean=st.draft.filter(a=>a.person).map(a=>{const o={person:a.person,type:a.type||'andet'};if(a.note)o.note=a.note;return o;});
+  const desc=l=>l.map(a=>a.person+' '+a.type).join(', ')||'ingen';
+  const before=desc(day.fravaer||[]);
+  day.fravaer=clean;
+  try{await schSaveWeek(key,wk,SCH_DAYNAMES[st.dk]+' · Fravær: '+before+' → '+desc(clean));}
+  catch(e){toast('Kunne ikke gemme: '+e.message);await schLoadWeek(key,true);return;}
+  schCloseModal();toast('Gemt ✓');render();}
 </script>
 </body>
 </html>
