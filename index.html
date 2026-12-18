@@ -3958,6 +3958,7 @@ async function renderSchedule(mode){
     +'<button class="btn-sm" onclick="schGoToday()">I dag</button>'
     +'<button class="btn-sm" style="min-width:40px;min-height:36px" onclick="schNav(1)" aria-label="Næste uge">→</button>'
     +(mode==='admin'?'<button class="btn-sm" style="background:#ede8fd;color:#4a3ab5;border-color:#c5b8f5" onclick="schOpenAbsence()">+ Meld fravær</button>'
+      +'<button class="btn-sm" onclick="schExportWord()">Hent som Word</button>'
       +'<label class="btn-sm" style="cursor:pointer">Importér planer<input type="file" accept=".json,application/json" style="display:none" onchange="schImportFile(this)"></label>':'')
     +'</div>';
   if(!wk){
@@ -4727,6 +4728,90 @@ async function schSaveAbsEdit(){
   try{await schSaveWeek(key,wk,SCH_DAYNAMES[st.dk]+' · Fravær: '+before+' → '+desc(clean));}
   catch(e){toast('Kunne ikke gemme: '+e.message);await schLoadWeek(key,true);return;}
   schCloseModal();toast('Gemt ✓');render();}
+
+// ------------------------------------------------------------
+// Hent ugen som Word-dokument (.docx), bygget direkte i browseren
+// (WordprocessingML + en lille zip-funktion, intet bibliotek).
+// Liggende A4, én tabel pr. dag + fravær, farver som i planen.
+// ------------------------------------------------------------
+function docxZip(files){
+  const enc=new TextEncoder();
+  const crcT=new Uint32Array(256);
+  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0;}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+  const parts=[],central=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  files.forEach(f=>{
+    const name=enc.encode(f.name),data=enc.encode(f.data),c=crc(data);
+    const head=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(head,name,data);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=head.length+name.length+data.length;
+  });
+  const cdSize=central.reduce((s,x)=>s+x.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});}
+function docxEsc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function docxRun(t,o){o=o||{};
+  return'<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+(o.sz||22)+'"/></w:rPr><w:t xml:space="preserve">'+docxEsc(t)+'</w:t></w:r>';}
+function docxP(runs,o){o=o||{};
+  return'<w:p><w:pPr><w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'"/>'+(o.keep?'<w:keepNext/>':'')+'</w:pPr>'+runs+'</w:p>';}
+function docxCell(paras,width,fill){
+  return'<w:tc><w:tcPr><w:tcW w:w="'+width+'" w:type="dxa"/>'+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'</w:tcPr>'+(paras||docxP(''))+'</w:tc>';}
+function schExportWord(){
+  const key=window._schWeek,wk=SCH_CACHE[key];
+  if(!wk){toast('Der er ingen plan for denne uge');return;}
+  const{w,y}=schParseKey(key);
+  const fill={dl:'E6F1FB',tp:'EEEDFE',st:'FAEEDA',re:'FBEAF0',ko:'F3E3E8',oe:'F2F2F2',ka:''};
+  const W=[3700,6050,6050];
+  const vagtParas=list=>(list&&list.length?list:[null]).map(v=>{
+    if(!v)return docxP('');
+    if(!v.person)return docxP(docxRun(v.note||'',{i:true,color:'666666'}));
+    return docxP(docxRun(v.person+' ',{b:true})+docxRun(tfmt(v.fra)+'–'+tfmt(v.til))+(v.note?docxRun(' ('+v.note+')',{i:true,color:'666666'}):''));
+  }).join('');
+  const border='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(b=>'<w:'+b+' w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>').join('')+'</w:tblBorders>';
+  // Én side pr. dag: lille ugelinje øverst, stor dagsoverskrift, tabel, fravær
+  let body='';
+  const weekLine=schWeekTitle(key)+' · '+(w%2===0?'Lige':'Ulige')+' uge · Rulleplan '+wk.rulleplan+' · Udskrevet '+new Date().toLocaleDateString('da-DK');
+  SCH_DAYS.forEach((dk,i)=>{
+    const day=wk.days[dk]||{dato:schDayDate(key,i)};
+    const dateTxt=new Date(day.dato+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'});
+    if(i>0)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    body+=docxP(docxRun(weekLine,{color:'666666',sz:18}),{after:80})
+      +docxP(docxRun(SCH_DAYNAMES[dk]+' '+dateTxt,{b:true,sz:36}),{after:160,keep:true});
+    if(day.lukket){body+=docxP(docxRun('Klinikken er lukket – '+(day.aarsag||''),{i:true,color:'A85020',sz:28}));return;}
+    const rows=[...(day.raekker||[])].sort((a,b)=>(SCH_TYPE_ORDER[a.type]??9)-(SCH_TYPE_ORDER[b.type]??9));
+    let t='<w:tbl><w:tblPr><w:tblW w:w="'+(W[0]+W[1]+W[2])+'" w:type="dxa"/>'+border+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+      +'<w:tblGrid>'+W.map(x=>'<w:gridCol w:w="'+x+'"/>').join('')+'</w:tblGrid>';
+    t+='<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>'+docxCell(docxP(''),W[0],'EFEFEF')+docxCell(docxP(docxRun('Formiddag',{b:true,sz:20})),W[1],'EFEFEF')+docxCell(docxP(docxRun('Eftermiddag',{b:true,sz:20})),W[2],'EFEFEF')+'</w:tr>';
+    rows.forEach(r=>{
+      const k=r.type==='tandlaege'||r.type==='kirurg'?'dl':r.type==='tandplejer'?'tp':schRowCls(r);
+      const label=docxP(docxRun(r.navn,{b:true}))+(r.tid?docxP(docxRun(tfmt(r.tid.fra)+'–'+tfmt(r.tid.til),{color:'555555',sz:20})):'');
+      t+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+docxCell(label,W[0],fill[k])+docxCell(vagtParas(r.fm),W[1])+docxCell(vagtParas(r.em),W[2])+'</w:tr>';
+    });
+    body+=t+'</w:tbl>';
+    const groups={};
+    (day.fravaer||[]).filter(a=>a.type!=='barsel').forEach(a=>{(groups[a.type]=groups[a.type]||[]).push(a.person+(a.note?' ('+a.note+')':''));});
+    const bits=Object.keys(groups).map(tp=>tp.charAt(0).toUpperCase()+tp.slice(1)+': '+groups[tp].join(', '));
+    if(day.praktikant)bits.push('Praktikant: '+day.praktikant.person);
+    if(bits.length)body+=docxP(docxRun('Fravær',{b:true,color:'7A1F1F'}),{before:200,after:40})+bits.map(b=>docxP(docxRun(b,{color:'7A1F1F'}),{after:20})).join('');
+  });
+  const sect='<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr>';
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+sect+'</w:body></w:document>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="da-DK"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>';
+  const blob=docxZip([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'word/document.xml',data:doc},
+    {name:'word/styles.xml',data:styles}
+  ]);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Uge '+w+' - '+(w%2===0?'Lige':'Ulige')+' uge rulleplan '+wk.rulleplan+' '+y+'.docx';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  toast('Uge '+w+' hentet som Word ✓');}
 </script>
 </body>
 </html>
