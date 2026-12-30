@@ -4150,58 +4150,157 @@ function schOpenAbsence(){
   const today=schTodayStr();
   const openDays=SCH_DAYS.filter(dk=>wk.days[dk]&&!wk.days[dk].lukket);
   const defDay=openDays.find(dk=>wk.days[dk].dato===today)||openDays[0];
+  const defDate=defDay?wk.days[defDay].dato:schDayDate(key,0);
   window._schAbs={step:1};
   schModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
     +'<div style="font-size:15px;font-weight:600">Meld fravær</div><button class="btn-sm" onclick="schCloseModal()">Luk</button></div>'
-    +'<div class="form-group"><label class="form-label" for="sch-a-person">Hvem</label><input type="text" id="sch-a-person" list="sch-persons" placeholder="fx Pernille"></div>'
-    +'<div class="form-row"><div class="form-group"><label class="form-label" for="sch-a-day">Dag</label><select id="sch-a-day">'
-    +openDays.map(dk=>'<option value="'+dk+'"'+(dk===defDay?' selected':'')+'>'+SCH_DAYNAMES[dk]+' '+schShortDate(wk.days[dk].dato)+'</option>').join('')
-    +'</select></div><div class="form-group"><label class="form-label" for="sch-a-type">Årsag</label><select id="sch-a-type">'
-    +SCH_ABS_TYPES.map(t=>'<option value="'+t.v+'">'+t.l+'</option>').join('')+'</select></div></div>'
+    +'<div class="form-group"><label class="form-label" for="sch-a-person">Hvem</label><input type="text" id="sch-a-person" list="sch-persons" placeholder="fx Pernille eller Ida"></div>'
+    +'<div class="form-row"><div class="form-group"><label class="form-label" for="sch-a-from">Fra dato</label><input type="date" id="sch-a-from" value="'+defDate+'" onchange="const t=document.getElementById(\'sch-a-to\');if(t&&(!t.value||t.value<this.value))t.value=this.value"></div>'
+    +'<div class="form-group"><label class="form-label" for="sch-a-to">Til dato</label><input type="date" id="sch-a-to" value="'+defDate+'"></div></div>'
+    +'<div class="form-group"><label class="form-label" for="sch-a-type">Årsag</label><select id="sch-a-type">'
+    +SCH_ABS_TYPES.map(t=>'<option value="'+t.v+'">'+t.l+'</option>').join('')+'</select></div>'
     +'<div class="form-group"><label class="form-label" for="sch-a-note">Note (valgfri)</label><input type="text" id="sch-a-note"></div>'
-    +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="sch-a-hr" checked style="width:16px;height:16px"> Registrér også i HR-systemet</label>'
+    +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="sch-a-hr" checked style="width:16px;height:16px"> Registrér også i HR-systemet</label>'
+    +'<div style="font-size:11px;color:#999;margin-bottom:14px">Er det en tandlæge eller tandplejer, fjernes hele hendes række fra planen i perioden. Klinikassistenterne fra rækken flyttes til "Uden tandlæge", så du kan flytte dem.</div>'
     +schPersonList()
-    +'<button class="btn btn-primary" style="width:100%" onclick="schSubmitAbsence()">Fjern fra planen og find afløser</button>');
+    +'<button class="btn btn-primary" style="width:100%" onclick="schSubmitAbsence()">Fjern fra planen</button>');
   setTimeout(()=>document.getElementById('sch-a-person')?.focus(),50);}
+const SCH_NOPROV='Uden tandlæge';
+function schDatesBetween(a,b){
+  const out=[];let d=new Date(a+'T12:00:00');const end=new Date(b+'T12:00:00');
+  while(d<=end&&out.length<200){const wd=d.getDay();if(wd>=1&&wd<=5)out.push(dayStr(d.getFullYear(),d.getMonth(),d.getDate()));d.setDate(d.getDate()+1);}
+  return out;}
+// Fjern en person fra én dag. Returnerer hvad der blev fjernet.
+function schRemovePersonFromDay(day,person,typ,note){
+  const res={rows:[],shifts:[],moved:[],pname:null};
+  const keep=[];
+  (day.raekker||[]).forEach((r,ri)=>{
+    if(['tandlaege','kirurg','tandplejer'].includes(r.type)&&schSameName(r.navn,person)){
+      res.pname=r.navn;res.rows.push({row:JSON.parse(JSON.stringify(r)),idx:ri});
+      ['fm','em'].forEach(sl=>(r[sl]||[]).forEach(v=>{if(v.person&&!schSameName(v.person,person))res.moved.push({sl,v});}));
+    }else keep.push(r);
+  });
+  day.raekker=keep;
+  day.raekker.forEach((r,ri)=>['fm','em'].forEach(sl=>{
+    r[sl]=(r[sl]||[]).filter(v=>{
+      if(schSameName(v.person,person)){res.pname=res.pname||v.person;res.shifts.push({ri,sl,row:r.navn,fra:v.fra,til:v.til,note:v.note});return false;}
+      return true;
+    });
+  }));
+  if(res.moved.length){
+    let nr=day.raekker.find(r=>r.type==='oevrige'&&r.navn===SCH_NOPROV);
+    if(!nr){nr={type:'oevrige',navn:SCH_NOPROV,fm:[],em:[]};day.raekker.push(nr);}
+    res.moved.forEach(m=>(nr[m.sl]=nr[m.sl]||[]).push(Object.assign({},m.v,{note:(m.v.note?m.v.note+' · ':'')+'var hos '+(res.pname||person)})));
+    // fjern skift-registreringer der peger på "Uden tandlæge" (indeks ændret)
+    res.shifts.forEach(s=>{s.ri=day.raekker.findIndex(r=>r.navn===s.row);});
+  }
+  const pname=res.pname||(person.charAt(0).toUpperCase()+person.slice(1));
+  res.pname=pname;
+  day.fravaer=(day.fravaer||[]).filter(a=>!schSameName(a.person,person));
+  const fe={person:pname,type:typ};
+  if(note)fe.note=note;
+  if(res.rows.length)fe.raekke=res.rows[0];
+  day.fravaer.push(fe);
+  return res;}
+// Sæt en fjernet tandlæge-række tilbage (bruges når fraværet slettes igen)
+function schRestoreRow(day,saved){
+  if(!saved||!saved.row)return false;
+  if((day.raekker||[]).some(r=>r.type===saved.row.type&&schSameName(r.navn,saved.row.navn)))return false;
+  const nr=day.raekker.find(r=>r.type==='oevrige'&&r.navn===SCH_NOPROV);
+  if(nr){
+    ['fm','em'].forEach(sl=>(saved.row[sl]||[]).forEach(v=>{
+      if(!v.person)return;
+      const i=(nr[sl]||[]).findIndex(x=>schSameName(x.person,v.person)&&x.fra===v.fra&&x.til===v.til);
+      if(i>=0)nr[sl].splice(i,1);
+    }));
+    if(!(nr.fm||[]).length&&!(nr.em||[]).length)day.raekker=day.raekker.filter(r=>r!==nr);
+  }
+  day.raekker.splice(Math.min(saved.idx,day.raekker.length),0,saved.row);
+  return true;}
 async function schSubmitAbsence(){
   const person=(document.getElementById('sch-a-person')?.value||'').trim();
-  const dk=document.getElementById('sch-a-day')?.value;
+  const from=document.getElementById('sch-a-from')?.value;
+  let to=document.getElementById('sch-a-to')?.value||from;
   const typ=document.getElementById('sch-a-type')?.value;
   const note=(document.getElementById('sch-a-note')?.value||'').trim();
   const toHr=document.getElementById('sch-a-hr')?.checked;
   if(!person){toast('Skriv hvem');return;}
-  const key=window._schWeek,wk=SCH_CACHE[key],day=wk.days[dk];
-  const removed=[];
-  let pname=person.charAt(0).toUpperCase()+person.slice(1);
-  (day.raekker||[]).forEach((r,ri)=>['fm','em'].forEach(sl=>{
-    r[sl]=(r[sl]||[]).filter(v=>{
-      if(schSameName(v.person,person)){pname=v.person;removed.push({ri,sl,row:r.navn,fra:v.fra,til:v.til,note:v.note});return false;}
-      return true;
+  if(!from){toast('Vælg fra-dato');return;}
+  if(to<from)to=from;
+  const dates=schDatesBetween(from,to);
+  if(!dates.length){toast('Perioden har ingen hverdage');return;}
+  if(dates.length>60&&!confirm('Perioden er '+dates.length+' hverdage. Fortsæt?'))return;
+  // grupper datoer pr. uge
+  const byWeek={};
+  dates.forEach(ds=>{const t=isoWeekOfDate(new Date(ds+'T12:00:00'));const k=isoWeekKey(t.y,t.w);(byWeek[k]=byWeek[k]||[]).push(ds);});
+  const days=[],noPlan=[],closed=[];
+  let pname=null;
+  for(const k of Object.keys(byWeek).sort()){
+    const wk=await schLoadWeek(k);
+    if(!wk){noPlan.push(...byWeek[k]);continue;}
+    const parts=[];
+    byWeek[k].forEach(ds=>{
+      const dk=SCH_DAYS.find(x=>wk.days[x]&&wk.days[x].dato===ds);
+      if(!dk){noPlan.push(ds);return;}
+      const day=wk.days[dk];
+      if(day.lukket){closed.push(ds);return;}
+      const res=schRemovePersonFromDay(day,person,typ,note);
+      pname=pname||res.pname;
+      days.push({key:k,dk,ds,res});
+      parts.push(SCH_DAYNAMES[dk]+(res.rows.length?' (række fjernet)':res.shifts.length?' ('+res.shifts.length+' vagt'+(res.shifts.length>1?'er':'')+' fjernet)':''));
     });
-  }));
-  day.fravaer=(day.fravaer||[]).filter(a=>!schSameName(a.person,person));
-  day.fravaer.push({person:pname,type:typ,...(note?{note}:{})});
+    if(parts.length){
+      try{await schSaveWeek(k,wk,(pname||person)+' meldt '+typ+': '+parts.join(', '));}
+      catch(e){toast('Kunne ikke gemme uge '+schParseKey(k).w+': '+e.message);await schLoadWeek(k,true);return;}
+    }
+  }
+  pname=pname||(person.charAt(0).toUpperCase()+person.slice(1));
   let hrMsg='';
-  try{
-    await schSaveWeek(key,wk,SCH_DAYNAMES[dk]+' · '+pname+' meldt '+typ+(removed.length?' – fjernet fra '+removed.map(x=>x.row+' '+tfmt(x.fra)+'–'+tfmt(x.til)).join(', '):''));
-  }catch(e){toast('Kunne ikke gemme: '+e.message);await schLoadWeek(key,true);return;}
   if(toHr){
     const emp=schEmpByName(person);
     const t=SCH_ABS_TYPES.find(x=>x.v===typ);
     if(emp&&t){
-      const exists=schHrAbsence(emp.id,day.dato).length>0;
-      if(exists){hrMsg='Der lå allerede en registrering i HR for '+emp.name+' den dag, så der er ikke oprettet en ny.';}
-      else{
-        const req={userId:emp.id,userName:emp.name,...t.hr,from:day.dato,to:day.dato,days:1,hours:null,note:note||'Meldt via arbejdsplanen',
+      const overlap=dates.some(ds=>schHrAbsence(emp.id,ds).length>0);
+      const workDays=dates.filter(ds=>!closed.includes(ds)).length;
+      if(overlap){hrMsg='Der ligger allerede en registrering i HR for '+emp.name+' i perioden, så der er ikke oprettet en ny. Ret den i HR, hvis den skal udvides.';}
+      else if(workDays){
+        const req={userId:emp.id,userName:emp.name,...t.hr,from,to,days:workDays,hours:null,note:note||'Meldt via arbejdsplanen',
           status:'approved',createdAt:new Date().toISOString(),registeredByAdmin:true};
-        try{await saveRequest(req);allRequests.push(req);hrMsg='Registreret i HR som '+t.l.toLowerCase()+'.';}
+        try{await saveRequest(req);allRequests.push(req);hrMsg='Registreret i HR som '+t.l.toLowerCase()+' ('+workDays+' dag'+(workDays>1?'e':'')+').';}
         catch(e){hrMsg='Kunne ikke registrere i HR: '+e.message;}
       }
     }else if(!emp){hrMsg=person+' findes ikke i HR-systemet, så fraværet er kun noteret i planen.';}
   }
-  window._schAbs={dk,person:pname,removed,hrMsg};
-  schRenderSuggestions();
+  // Én dag i den viste uge uden fjernet række: brug den kendte afløser-visning
+  if(days.length===1&&days[0].key===window._schWeek&&!days[0].res.rows.length){
+    window._schAbs={dk:days[0].dk,person:pname,removed:days[0].res.shifts,hrMsg};
+    schRenderSuggestions();render();return;
+  }
+  window._schAbs=null;
+  schRenderRangeSummary(pname,typ,from,to,days,noPlan,closed,hrMsg);
   render();}
+function schRenderRangeSummary(pname,typ,from,to,days,noPlan,closed,hrMsg){
+  const per=from===to?schShortDate(from):schShortDate(from)+' – '+schShortDate(to);
+  let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+    +'<div style="font-size:15px;font-weight:600">'+esc(pname)+' · '+esc(typ)+' · '+per+'</div>'
+    +'<button class="btn-sm" onclick="schCloseModal()">Færdig</button></div>';
+  if(hrMsg)h+='<div class="info-box info-box-info">'+esc(hrMsg)+'</div>';
+  if(!days.length)h+='<div style="font-size:13px;color:#666;margin-bottom:8px">Der er ingen åbne dage med plan i perioden, så intet er ændret i planen.</div>';
+  days.forEach(d=>{
+    const r=d.res;
+    h+='<div style="border:1px solid #e5e5e0;border-radius:10px;padding:9px 12px;margin-bottom:6px">'
+      +'<div style="font-size:13px;font-weight:600">'+SCH_DAYNAMES[d.dk]+' '+schShortDate(d.ds)+' <span style="font-weight:400;color:#999">uge '+schParseKey(d.key).w+'</span></div>'
+      +'<div style="font-size:12px;color:#555;margin-top:3px">'
+      +(r.rows.length?'Rækken er fjernet fra planen.':'')
+      +(r.moved.length?'<br>Flyttet til "'+SCH_NOPROV+'": '+r.moved.map(m=>esc(m.v.person)+' '+tfmt(m.v.fra)+'–'+tfmt(m.v.til)).join(', '):'')
+      +(r.shifts.length?(r.rows.length?'<br>':'')+'Vagter fjernet: '+r.shifts.map(s=>esc(s.row)+' '+tfmt(s.fra)+'–'+tfmt(s.til)).join(', '):'')
+      +(!r.rows.length&&!r.shifts.length?'Ingen vagter den dag – fraværet er noteret.':'')
+      +'</div></div>';
+  });
+  if(closed.length)h+='<div style="font-size:12px;color:#888;margin-top:6px">Klinikken er lukket: '+closed.map(schShortDate).join(', ')+'</div>';
+  if(noPlan.length)h+='<div style="font-size:12px;color:#a35a00;margin-top:4px">Ingen plan oprettet endnu: '+noPlan.map(schShortDate).join(', ')+'. Meld fraværet igen, når ugen er oprettet.</div>';
+  if(days.some(d=>d.res.rows.length))h+='<div style="font-size:11px;color:#aaa;margin-top:8px">Fortryder du, så slet fraværet under "Fravær" på dagen – så kommer rækken tilbage.</div>';
+  schModal(h);}
 function schProviderNames(wk){
   const s=new Set();
   SCH_DAYS.forEach(dk=>{const d=wk.days[dk];if(d&&!d.lukket)(d.raekker||[]).forEach(r=>{if(r.type!=='funktion'&&r.type!=='oevrige')s.add(r.navn.toLowerCase());});});
@@ -4724,13 +4823,19 @@ function schRenderAbsEdit(){
 async function schSaveAbsEdit(){
   const st=window._schAbsEdit;if(!st)return;
   const key=window._schWeek,wk=SCH_CACHE[key],day=wk.days[st.dk];
-  const clean=st.draft.filter(a=>a.person).map(a=>{const o={person:a.person,type:a.type||'andet'};if(a.note)o.note=a.note;return o;});
+  const clean=st.draft.filter(a=>a.person).map(a=>{const o={person:a.person,type:a.type||'andet'};if(a.note)o.note=a.note;if(a.raekke)o.raekke=a.raekke;return o;});
+  let restored=[];
+  (day.fravaer||[]).forEach(a=>{
+    if(!a.raekke)return;
+    if(clean.some(c=>c.raekke&&schSameName(c.person,a.person)))return;
+    if(schRestoreRow(day,a.raekke))restored.push(a.raekke.row.navn);
+  });
   const desc=l=>l.map(a=>a.person+' '+a.type).join(', ')||'ingen';
   const before=desc(day.fravaer||[]);
   day.fravaer=clean;
-  try{await schSaveWeek(key,wk,SCH_DAYNAMES[st.dk]+' · Fravær: '+before+' → '+desc(clean));}
+  try{await schSaveWeek(key,wk,SCH_DAYNAMES[st.dk]+' · Fravær: '+before+' → '+desc(clean)+(restored.length?' · række sat tilbage: '+restored.join(', '):''));}
   catch(e){toast('Kunne ikke gemme: '+e.message);await schLoadWeek(key,true);return;}
-  schCloseModal();toast('Gemt ✓');render();}
+  schCloseModal();toast(restored.length?restored.join(', ')+' er sat tilbage i planen ✓':'Gemt ✓');render();}
 
 // ------------------------------------------------------------
 // Hent ugen som Word-dokument (.docx), bygget direkte i browseren
