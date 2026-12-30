@@ -5,6 +5,14 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.googleapis.com https://*.gstatic.com https://*.firebaseio.com https://*.firebaseapp.com wss://*.firebaseio.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.gstatic.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com;">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HR Selvbetjening – Tandklinikken</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HR">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
@@ -117,7 +125,7 @@
   .emp-nav-item{display:flex;align-items:center;gap:8px;padding:9px 16px;cursor:pointer;font-size:13px;color:#555;transition:background 0.1s,color 0.1s}
   .emp-nav-item:hover{background:#f0f0fb;color:#6c63d4}
   .emp-nav-item.active{background:#f0f0fb;color:#6c63d4;font-weight:600}
-  .admin-layout{display:flex;min-height:calc(100vh - 95px)}
+  .admin-layout{display:flex;min-height:calc(100vh - 57px)}
   .sidebar{width:220px;flex-shrink:0;background:white;border-right:1px solid #e5e5e0;padding:12px 0;position:sticky;top:95px;height:calc(100vh - 95px);overflow-y:auto}
   .sidebar-section{padding:4px 0}
   .sidebar-emp-header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;cursor:pointer;font-size:13px;font-weight:600;color:#1a1a1a;user-select:none}
@@ -129,8 +137,82 @@
   .sidebar-emp-item{display:flex;align-items:center;gap:8px;padding:7px 16px 7px 20px;cursor:pointer;font-size:13px;color:#555}
   .sidebar-emp-item:hover{background:#f0f0fb;color:#6c63d4}
   .sidebar-emp-item .av-sm{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0}
-  .admin-content{flex:1;padding:20px;max-width:calc(100% - 220px);overflow-x:hidden}
+  .admin-content{flex:1;padding:20px 24px;max-width:calc(100% - 264px);overflow-x:hidden;box-sizing:border-box}
 
+
+  /* Ny admin-menu */
+  .asb{width:264px;flex-shrink:0;background:white;border-right:1px solid #e5e5e0;position:sticky;top:57px;height:calc(100vh - 57px);display:flex;flex-direction:column;box-sizing:border-box}
+  .asb-top{padding:14px 14px 8px}
+  .asb-logo{width:32px;height:32px;border-radius:9px;background:#6c63d4;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+  .asb-sr{position:absolute;left:-9999px}
+  .asb-search{margin-top:12px;width:100%;height:36px;box-sizing:border-box;border:1px solid #e5e5e0;border-radius:8px;padding:0 10px;font-size:13px;background:#fafaf8}
+  .asb-status{margin:4px 14px 2px;padding:9px 11px;border-radius:10px;background:#fef9e8;border:1px solid #f5dfa0;display:flex;align-items:center;gap:9px;font-size:12px;color:#7a5a00;cursor:pointer;text-align:left;font-family:inherit}
+  .asb-nav{flex:1;overflow-y:auto;padding:0 8px 8px}
+  .asb-sh{font-size:11px;font-weight:600;color:#888;letter-spacing:.06em;text-transform:uppercase;padding:14px 10px 6px}
+  .asb-it{display:flex;align-items:center;gap:10px;width:100%;min-height:36px;padding:0 10px;border:0;border-radius:8px;background:transparent;font-family:inherit;font-size:13px;color:#3d3d3a;cursor:pointer;text-align:left;box-sizing:border-box}
+  .asb-it:hover{background:#f3f2fa}
+  .asb-it svg{flex-shrink:0;color:#8a8a85}
+  .asb-it.on{background:#ede8fd;color:#3a2f9e;font-weight:600}
+  .asb-it.on svg{color:#6c63d4}
+  .asb-bd{margin-left:auto;min-width:20px;padding:1px 7px;border-radius:10px;font-size:11px;font-weight:600;text-align:center;box-sizing:border-box}
+  .asb-amb{background:#fef3d0;color:#8a6a00}.asb-pur{background:#ede8fd;color:#4a3ab5}.asb-red{background:#fde8e8;color:#a32020}
+  .asb-gh{font-weight:600;color:#1a1a1a}
+  .asb-dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+  .asb-n{margin-left:auto;font-size:12px;color:#8a8a85;font-weight:500}
+  .asb-grp-list{padding:2px 0 6px 16px}
+  .asb-emp{min-height:32px}
+  .asb-av{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:600;flex-shrink:0}
+  .asb-bottom{border-top:1px solid #e5e5e0;padding:8px}
+  .fv-tab{min-height:36px;padding:0 16px;border:1px solid #dcdcd5;border-radius:18px;background:white;color:#3d3d3a;font-family:inherit;font-size:13px;font-weight:500;cursor:pointer}
+  .fv-tab.on{background:#1a1a1a;color:white;border-color:#1a1a1a}
+
+  /* Beskeder som chat */
+  .ch-wrap{display:flex;background:white;border:1px solid #e5e5e0;border-radius:16px;overflow:hidden;height:calc(100vh - 110px);min-height:420px}
+  .ch-wrap.single{max-width:760px;margin:0 auto}
+  .ch-wrap.mobile{height:calc(100vh - 150px);border-radius:14px}
+  .ch-list{width:320px;flex-shrink:0;border-right:1px solid #e5e5e0;display:flex;flex-direction:column}
+  .ch-wrap.mobile .ch-list{width:100%;border-right:0}
+  .ch-list-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
+  .ch-new{position:relative;width:40px;height:40px;border-radius:50%;background:#ede8fd;color:#4a3ab5;display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .ch-new select{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .ch-items{flex:1;overflow-y:auto;padding:0 8px 8px}
+  .ch-conv{display:flex;align-items:center;gap:12px;width:100%;padding:10px 10px;border:0;border-radius:12px;background:transparent;font-family:inherit;text-align:left;cursor:pointer;box-sizing:border-box}
+  .ch-conv:hover{background:#f3f2fa}
+  .ch-conv.on{background:#ede8fd}
+  .ch-conv-txt{flex:1;min-width:0}
+  .ch-conv-top{display:flex;justify-content:space-between;gap:8px}
+  .ch-conv-name{font-size:14px;font-weight:500;color:#1a1a1a}
+  .ch-conv-time{font-size:12px;color:#8a8a85;flex-shrink:0}
+  .ch-conv-prev{display:block;font-size:13px;color:#6b6b66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ch-conv.unread .ch-conv-name{font-weight:700}
+  .ch-conv.unread .ch-conv-prev{color:#1a1a1a;font-weight:600}
+  .ch-dot{width:10px;height:10px;border-radius:50%;background:#6c63d4;flex-shrink:0}
+  .ch-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+  .ch-av.lg{width:40px;height:40px;font-size:13px}
+  .ch-av.xl{width:48px;height:48px;font-size:15px}
+  .ch-avsp{width:28px;flex-shrink:0}
+  .ch-thread{flex:1;display:flex;flex-direction:column;min-width:0}
+  .ch-head{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #e5e5e0}
+  .ch-back{width:40px;height:40px;border:0;background:transparent;color:#6c63d4;cursor:pointer;margin-left:-8px}
+  .ch-body{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:3px;background:#fcfcfa}
+  .ch-day{text-align:center;font-size:12px;color:#8a8a85;margin:12px 0 8px}
+  .ch-row{display:flex;align-items:flex-end;gap:8px}
+  .ch-row.me{justify-content:flex-end}
+  .ch-b{max-width:64%;padding:9px 14px;font-size:14px;line-height:1.45;background:#f0f0eb;color:#1a1a1a;border-radius:18px;word-wrap:break-word;white-space:normal}
+  .ch-b.end{border-bottom-left-radius:4px}
+  .ch-b.me{background:#6c63d4;color:white}
+  .ch-b.me.end{border-bottom-left-radius:18px;border-bottom-right-radius:4px}
+  .ch-row + .ch-row{margin-top:0}
+  .ch-row:has(.ch-b.end){margin-bottom:6px}
+  .ch-del{opacity:0;border:0;background:transparent;color:#bbb;font-size:16px;cursor:pointer;padding:0 4px;align-self:center}
+  .ch-row:hover .ch-del{opacity:1}
+  .ch-row:not(.me) .ch-del{order:3}
+  .ch-seen{text-align:right;font-size:11px;color:#8a8a85;margin:0 4px}
+  .ch-empty{color:#8a8a85;font-size:13px;text-align:center;padding:40px 20px}
+  .ch-input{display:flex;align-items:flex-end;gap:10px;padding:10px 14px;border-top:1px solid #e5e5e0;background:white}
+  .ch-input textarea{flex:1;min-height:42px;max-height:120px;box-sizing:border-box;border:0;border-radius:21px;padding:11px 18px;background:#f0f0eb;font-family:inherit;font-size:14px;resize:none;line-height:1.4}
+  .ch-send{width:42px;height:42px;border-radius:50%;border:0;background:#6c63d4;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  @media(max-width:640px){.ch-b{max-width:78%;font-size:15px}.ch-wrap.single{height:calc(100vh - 150px)}}
   /* Toast */
   #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#2c2c2a;color:white;padding:10px 20px;border-radius:10px;font-size:13px;z-index:9999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap}
   #toast.show{opacity:1}
@@ -160,6 +242,8 @@
   .sch-tid{font-size:11px;background:#E6F1FB;color:#185FA5;border-radius:6px;padding:2px 6px;align-self:flex-start}
   .sch-tid b{color:#0C447C;font-weight:600}
   .sch-tid-tp{background:#EEEDFE;color:#534AB7}
+  .sch-rtime{font-size:11px;font-weight:500;color:#0C447C;margin-top:2px;white-space:nowrap}
+  .sch-rtime span{display:inline-block;width:28px;color:#185FA5;font-weight:400}
   .sch-tid-tp b{color:#3C3489}
   .sch-split{height:1px;background:#eee;margin:1px 0}
   .sch-chip{font-size:12px;border-radius:7px;padding:3px 7px;line-height:1.35;border:1px solid transparent}
@@ -1340,37 +1424,6 @@ async function submitReq(){
   toast('Anmodning sendt ✓');
   setTimeout(()=>{tab='history';render()},700);}
 
-async function renderEmpMessages(){
-  const msgs = (window._messages||[]).filter(m=>m.fromId===currentUser.id||m.toId===currentUser.id)
-    .sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
-  
-  // Mark unread as read
-  for(const m of msgs){
-    if(m.toId===currentUser.id&&!(m.readBy||[]).includes(currentUser.id)){
-      await markMessageRead(m.id, currentUser.id);
-    }
-  }
-
-  return`<div class="card">
-    <div class="sec-title">Beskeder til administrator</div>
-    <div style="max-height:400px;overflow-y:auto;margin-bottom:14px;padding-right:4px">
-      ${msgs.length===0?'<div class="empty">Ingen beskeder endnu</div>':msgs.map(m=>{
-        const isMe=m.fromId===currentUser.id;
-        const time=new Date(m.createdAt).toLocaleDateString('da-DK',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-        return`<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};margin-bottom:10px">
-          <div style="max-width:80%;background:${isMe?'#6c63d4':'#f0f0eb'};color:${isMe?'white':'#1a1a1a'};border-radius:${isMe?'14px 14px 4px 14px':'14px 14px 14px 4px'};padding:10px 14px;font-size:14px">
-            ${m.text}
-          </div>
-          <div style="font-size:11px;color:#aaa;margin-top:3px">${isMe?'Dig':'Louise'} · ${time}</div>
-        </div>`;
-      }).join('')}
-    </div>
-    <div style="display:flex;gap:8px">
-      <textarea id="msg-text" placeholder="Skriv en besked til administrator..." style="flex:1;min-height:60px;resize:none"></textarea>
-    </div>
-    <button class="btn btn-primary" style="margin-top:8px;width:100%" onclick="sendEmpMessage()">Send besked</button>
-  </div>`;}
-
 async function sendEmpMessage(){
   const text=document.getElementById('msg-text')?.value?.trim();
   if(!text){toast('Skriv en besked først');return;}
@@ -1758,8 +1811,8 @@ async function renderAdmin(){
   else if(tab==='adminmessages') content=await renderAdminMessages();
   else if(tab==='employees') content=await renderAdminEmployees();
   else if(tab==='birthdays') content=renderBirthdays();
-  else if(tab==='sick') content=renderAdminSick();
-  else if(tab==='otherfravær') content=renderAdminOtherAbsence();
+  else if(tab==='sick'||tab==='otherfravær'){window._fravTab=tab==='sick'?'sick':'other';tab='fravaer';content=renderAdminFravaer();}
+  else if(tab==='fravaer') content=renderAdminFravaer();
   else if(tab==='manage') content=renderAdminManage();
   else if(tab==='yearend') content=renderYearEnd();
   else if(tab==='payroll') content=renderPayroll();
@@ -1773,15 +1826,14 @@ async function renderAdmin(){
       {id:'requests', icon:'📬', label:'Anmodninger'},
       {id:'arbejdsplan', icon:'🗓', label:'Plan'},
       {id:'adminmessages', icon:'💬', label:'Beskeder'},
-      {id:'sick', icon:'🤒', label:'Sygdom'},
-      {id:'otherfravær', icon:'📋', label:'Fravær'},
+      {id:'fravaer', icon:'🩺', label:'Fravær'},
       {id:'payroll', icon:'💰', label:'Til løn'},
       {id:'yearend', icon:'📅', label:'Årsafs.'},
       {id:'manage', icon:'⚙️', label:'Admin'},
       {id:'myprofile', icon:'👤', label:'Profil'},
       {id:'birthdays', icon:'🎂', label:'Fødsel.'},
     ];
-    const empNavItems2 = EMPLOYEES.filter(e=>!e.isAdmin).map(emp=>{
+    const empNavItems2 = EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName).map(emp=>{
       const ci=empIndex(emp.id);
       const {bg,tc}=empColor(ci>=0?ci:0);
       return {id:'emp_'+emp.id, icon:'<span style="width:20px;height:20px;border-radius:50%;background:'+bg+';color:'+tc+';display:inline-flex;align-items:center;justify-content:center;font-size:8px;font-weight:600">'+emp.initials+'</span>', label:emp.name.split(' ')[0]};
@@ -1800,60 +1852,9 @@ async function renderAdmin(){
     </div>`;
     setHTML(topbar()+`<div style="padding:12px;padding-bottom:75px;max-width:100%">${content}</div>`+bottomNav);
   } else {
-    setHTML(topbar()+tabsHtml([
-      {id:'admindash',label:'Overblik'},
-      {id:'requests',label:'Anmodninger'},
-      {id:'arbejdsplan',label:'Arbejdsplan'},
-    ])+`<div class="admin-layout">${renderAdminSidebar()}<div class="admin-content">${content}</div></div>`);
+    setHTML(topbar()+`<div class="admin-layout">${renderAdminSidebar()}<div class="admin-content">${content}</div></div>`);
   }
 }
-
-function renderAdminSidebar(){
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
-  const isOpen=localStorage.getItem('sidebarOpen')==='true';
-  const isToolsOpen=localStorage.getItem('sidebarToolsOpen')!=='false';
-  const adminTools=[
-    {id:'arbejdsplan',label:'🗓 Arbejdsplan'},
-    {id:'adminmessages',label:'💬 Beskeder'+(window._messages&&window._messages.filter(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise')).length>0?' ('+window._messages.filter(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise')).length+')':'')},
-    {id:'sick',label:'😷 Sygdom'},
-    {id:'otherfravær',label:'📋 Andet fravær'},
-    {id:'payroll',label:'💰 Til løn'+(payrollAll().filter(r=>payrollState(r)!=='done').length>0?' ('+payrollAll().filter(r=>payrollState(r)!=='done').length+')':'')},
-    {id:'yearend',label:'📅 Årsafslutning'},
-    {id:'manage',label:'⚙️ Administrer'},
-    {id:'myprofile',label:'👤 Min profil'},
-    {id:'birthdays',label:'🎂 Fødselsdage'},
-  ];
-  return`<div class="sidebar">
-    <div class="sidebar-section">
-      <div class="sidebar-emp-header ${isOpen?'open':''}" onclick="toggleSidebar()">
-        <span>Medarbejdere</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="sidebar-emp-list ${isOpen?'open':''}">
-        ${emps.map(emp=>{
-          const ci=empIndex(emp.id);
-          const {bg,tc}=empColor(ci>=0?ci:0);
-          const isActive=tab==='employees'&&adminEmpId===emp.id;
-          return`<div class="sidebar-emp-item" onclick="openEmpFromSidebar('${emp.id}')" style="${isActive?'background:#f0f0fb;color:#6c63d4;font-weight:500':''}">
-            <div class="av-sm" style="background:${bg};color:${tc}">${emp.initials}</div>
-            <span>${emp.name.split(' ')[0]}</span>
-          </div>`;
-        }).join('')}
-      </div>
-    </div>
-    <div style="height:1px;background:#f0f0eb;margin:8px 0"></div>
-    <div class="sidebar-section">
-      <div class="sidebar-emp-header ${isToolsOpen?'open':''}" onclick="toggleSidebarTools()">
-        <span>Administration</span>
-        <span class="arrow">▼</span>
-      </div>
-      <div class="sidebar-emp-list ${isToolsOpen?'open':''}">
-        ${adminTools.map(t=>`<div class="sidebar-emp-item" onclick="switchTab('${t.id}')" style="${tab===t.id?'background:#f0f0fb;color:#6c63d4;font-weight:500':''}">
-          <span>${t.label}</span>
-        </div>`).join('')}
-      </div>
-    </div>
-  </div>`;}
 
 function toggleSidebarTools(){
   const current=localStorage.getItem('sidebarToolsOpen')!=='false';
@@ -2001,78 +2002,6 @@ async function submitMyProfile(){
   toast('Registreret ✓');
   setTimeout(()=>render(),500);}
 
-async function renderAdminMessages(){
-  const msgs = (window._messages||[]).sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
-  const empGroups = {};
-  for(const m of msgs){
-    const otherId = m.fromId==='louise'?m.toId:m.fromId;
-    const otherName = m.fromId==='louise'?m.toName:m.fromName;
-    if(!empGroups[otherId]) empGroups[otherId]={name:otherName,msgs:[]};
-    empGroups[otherId].msgs.push(m);
-  }
-  // Kun aktive samtaler vises. Nye samtaler startes via "Ny besked" ovenfor.
-
-  // Mark all as read
-  for(const m of msgs){
-    if(m.toId==='louise'&&!(m.readBy||[]).includes('louise')){
-      await markMessageRead(m.id,'louise');
-    }
-  }
-
-  const empIds = Object.keys(empGroups).sort((a,b)=>{
-    // Sort: unread first, then by latest message
-    const aUnread=empGroups[a].msgs.filter(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise')).length;
-    const bUnread=empGroups[b].msgs.filter(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise')).length;
-    if(aUnread!==bUnread) return bUnread-aUnread;
-    const aLatest=empGroups[a].msgs.length?new Date(empGroups[a].msgs[empGroups[a].msgs.length-1].createdAt):0;
-    const bLatest=empGroups[b].msgs.length?new Date(empGroups[b].msgs[empGroups[b].msgs.length-1].createdAt):0;
-    return bLatest-aLatest;
-  });
-
-  return`<div class="card" style="margin-bottom:14px">
-    <div class="sec-title">Ny besked til medarbejder</div>
-    <div class="form-row">
-      <div class="form-group">
-        <label class="form-label">Vælg medarbejder</label>
-        <select id="admin-msg-to">${EMPLOYEES.filter(e=>!e.isAdmin&&e.canLogin).map(e=>`<option value="${e.id}" data-name="${e.name}">${e.name}</option>`).join('')}</select>
-      </div>
-    </div>
-    <div class="form-group">
-      <textarea id="admin-msg-text" placeholder="Skriv besked til medarbejderen..." style="width:100%;min-height:70px;resize:none;font-size:13px"></textarea>
-    </div>
-    <button class="btn btn-primary" onclick="sendAdminNewMessage()">Send besked</button>
-  </div>
-  `+(empIds.length===0?'<div class="card"><div class="empty">Ingen aktive samtaler endnu</div></div>':'')+empIds.map(empId=>{
-    const ci=empIndex(empId);
-    const {bg,tc}=empColor(ci>=0?ci:0);
-    const group=empGroups[empId];
-    const unread=group.msgs.filter(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise')).length;
-    return`<div class="card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-        <div class="av" style="background:${bg};color:${tc}">${EMPLOYEES.find(e=>e.id===empId)?.initials||'?'}</div>
-        <div style="font-size:15px;font-weight:600">${group.name}</div>
-        ${unread>0?`<span class="badge b-pending">${unread} ny${unread!==1?'e':''}</span>`:''}
-      </div>
-      <div style="max-height:300px;overflow-y:auto;margin-bottom:12px">
-        ${group.msgs.map(m=>{
-          const isMe=m.fromId==='louise';
-          const time=new Date(m.createdAt).toLocaleDateString('da-DK',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-          return`<div style="display:flex;flex-direction:column;align-items:${isMe?'flex-end':'flex-start'};margin-bottom:8px">
-            <div style="display:flex;align-items:flex-start;gap:6px">
-              <div style="max-width:80%;background:${isMe?'#6c63d4':'#f0f0eb'};color:${isMe?'white':'#1a1a1a'};border-radius:${isMe?'14px 14px 4px 14px':'14px 14px 14px 4px'};padding:8px 12px;font-size:13px">${m.text}</div>
-              <button onclick="deleteMessage('${m.id}')" style="background:none;border:none;cursor:pointer;color:#ccc;font-size:14px;padding:2px 4px;flex-shrink:0;margin-top:2px" title="Slet besked">🗑</button>
-            </div>
-            <div style="font-size:11px;color:#aaa;margin-top:2px">${isMe?'Dig':m.fromName} · ${time}</div>
-          </div>`;
-        }).join('')}
-      </div>
-      <div style="display:flex;gap:8px">
-        <textarea id="admin-reply-${empId}" placeholder="Skriv svar..." style="flex:1;min-height:50px;resize:none;font-size:13px"></textarea>
-        <button class="btn btn-primary" style="align-self:flex-end" onclick="sendAdminReply('${empId}','${group.name}')">Send</button>
-      </div>
-    </div>`;
-  }).join('');}
-
 async function deleteMessage(msgId){
   if(!confirm('Vil du slette denne besked?')) return;
   await db.collection('messages').doc(msgId).delete();
@@ -2186,7 +2115,7 @@ function renderBirthdays(){
 
 function renderAdminDash(){
   const now=new Date();
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const pending=allRequests.filter(r=>r.status==='pending');
   const pendingVac=pending.filter(r=>r.type==='vacation'||r.type==='week6'||r.type==='fritvalg');
   const pendingOther=pending.filter(r=>r.type==='overtime'||r.type==='flex'||r.type==='emp-other');
@@ -2354,6 +2283,8 @@ async function renderAdminEmployees(){
     const {bg,tc}=empColor(ci>=0?ci:0);
     const stats=calcStats(adminEmpId,allRequests);
     const empReqs=[...allRequests.filter(r=>r.userId===adminEmpId&&!r.archived)].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+    // Listen under kalenderen: efter fraværets dato, nyeste først (ved samme dato: senest oprettet først)
+    const empReqsByDate=[...empReqs].sort((a,b)=>String(b.from||b.createdAt||'').localeCompare(String(a.from||a.createdAt||''))||new Date(b.createdAt)-new Date(a.createdAt));
     window._adminNote = await loadAdminNote(adminEmpId);
     return`<div class="back-btn" onclick="goBack()">← Tilbage til oversigt</div>
     <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">
@@ -2489,7 +2420,7 @@ async function renderAdminEmployees(){
     ${renderCalendar(empReqs,'ac_'+adminEmpId,'admin')}
     <div class="card">
       <div class="sec-title">Alle registreringer</div>
-      ${empReqs.length===0?'<div class="empty">Ingen registreringer</div>':empReqs.map(r=>`<div class="req-item" style="flex-direction:column;align-items:stretch;gap:10px">
+      ${empReqsByDate.length===0?'<div class="empty">Ingen registreringer</div>':empReqsByDate.map(r=>`<div class="req-item" style="flex-direction:column;align-items:stretch;gap:10px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
         <div>
           <div class="req-type">${typeLabel(r.type)}${r.customNote?' – '+r.customNote:''}</div>
@@ -2506,7 +2437,7 @@ async function renderAdminEmployees(){
       </div>`).join('')}
     </div>`;}
 
-  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   return`<div class="card">
     <div class="sec-title">Vælg medarbejder</div>
     ${allEmps.map(emp=>{
@@ -2592,7 +2523,7 @@ function absenceBadgeClass(r){
   return'b-pending';}
 
 function renderAdminSick(){
-  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const selectedEmpId=window._sickSelectedEmp||allEmps[0]?.id;
   const empStats=allEmps.map(emp=>{
     const sickReqs=allRequests.filter(r=>r.type==='sick'&&r.userId===emp.id&&!r.archived);
@@ -2691,10 +2622,10 @@ function onAbsenceTypeChange(){
   const f=document.getElementById('other-note-field');
   if(f)f.style.display=t==='other-andet'?'block':'none';}
 
-function renderAdminOtherAbsence(){
+function renderAdminOtherAbsence(listOnly){
   const absReqs=[...allRequests.filter(r=>['course','other'].includes(r.type))].sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
-  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin);
-  return`<div class="card">
+  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
+  const formHtml=`<div class="card">
     <div class="sec-title">Registrer andet fravær</div>
     <div class="form-group">
       <label class="form-label">Medarbejder</label>
@@ -2720,7 +2651,8 @@ function renderAdminOtherAbsence(){
     </div>
     <div class="form-group"><label class="form-label">Bemærkning (valgfri)</label><textarea id="other-abs-note" placeholder="Eventuel kommentar..."></textarea></div>
     <button class="btn btn-primary" onclick="submitOtherAbsence()">Registrer fravær</button>
-  </div>
+  </div>`;
+  return`${listOnly?'':formHtml}
   ${absReqs.length>0?`<div class="card">
     <div class="sec-title">Andet fravær registreringer</div>
     ${absReqs.map(r=>{
@@ -2905,7 +2837,7 @@ function renderPayroll(){
 
 function renderYearEnd(){
   const now=new Date();
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const rows=emps.map(emp=>{
     const s=calcStats(emp.id,allRequests);
     return{...emp,sickDays:s.sickDays,ownSickDays:s.ownSickDays};
@@ -3173,7 +3105,7 @@ async function loadEmpDates(){
 
 function generateSickPDF(){
   const now=new Date();
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const rows=emps.map(emp=>{
     const s=calcStats(emp.id,allRequests);
     return{name:emp.name,sickDays:s.sickDays,ownSickDays:s.ownSickDays};
@@ -3245,7 +3177,7 @@ function generateVacationPDF(targetYear){
   const now=new Date();
   // Hvis intet år angives, brug nuværende ferieår
   const vacYear=(typeof targetYear==='number')?targetYear:(now.getMonth()>=8?now.getFullYear():now.getFullYear()-1);
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const rows=emps.map(emp=>{
     // Beregn ferie-tal kun for det specifikke år
     const vacReqs=allRequests.filter(r=>r.userId===emp.id&&r.type==='vacation'&&r.status==='approved'&&!r.archived&&getVacYearOf(r.from)===vacYear);
@@ -3302,7 +3234,7 @@ function generateVacationPDF(targetYear){
 function generateW6PDF(targetYear){
   const now=new Date();
   const w6Year=(typeof targetYear==='number')?targetYear:now.getFullYear();
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const rows=emps.map(emp=>{
     const w6Reqs=allRequests.filter(r=>r.userId===emp.id&&r.type==='week6'&&r.status==='approved'&&!r.archived&&getW6YearOf(r.from)===w6Year);
     const w6Used=Math.round(w6Reqs.reduce((s,r)=>s+(r.hours||r.days*7.4||0),0)*100)/100;
@@ -3393,7 +3325,7 @@ async function resetWeek6(targetYear){
   setTimeout(()=>render(),600);}
 
 function renderOvertimeManage(){
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   return`<div class="card">
     <div class="sec-title">Overarbejde & afspadsering – adgang</div>
     <div class="sec-sub" style="margin-bottom:14px">Vælg hvilke medarbejdere der kan registrere overarbejde og afspadsering</div>
@@ -3429,7 +3361,7 @@ async function toggleOvertime(empId, checked){
   render();}
 
 function renderFritvalgManage(){
-  const emps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   return`<div class="card">
     <div class="sec-title">Fritvalgskonto – adgang</div>
     <div class="sec-sub" style="margin-bottom:14px">Vælg hvilke medarbejdere der har adgang til at registrere fritvalgskonto</div>
@@ -3464,7 +3396,7 @@ async function toggleFritvalg(empId, checked){
   render();}
 
 function renderAdminManage(){
-  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin);
+  const allEmps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
   const editId=window._editEmpId;
   return`
   ${renderOvertimeManage()}
@@ -3865,7 +3797,8 @@ function schCheckDay(day){
     const wkNow=SCH_CACHE[window._schWeek];
     if(wkNow&&SCH_DAYS.some(dk=>wkNow.days[dk]&&!wkNow.days[dk].lukket&&schDentistNames(wkNow.days[dk]).some(n=>schSameName(n,a.person))))return;
     const emp=schEmpByName(a.person);
-    if(emp&&schHrAbsence(emp.id,ds).length===0)issues.push({lvl:'info',person:a.person,txt:a.person+' har '+a.type+' i planen, men intet er registreret i HR'});
+    if(emp&&typeof asbRole==='function'&&asbRole(emp)==='tl')return;
+    if(emp&&schHrAbsence(emp.id,ds).length===0)issues.push({lvl:'info',person:a.person,empId:emp.id,abs:a,dato:ds,txt:a.person+' har '+a.type+(a.note?' ('+a.note+')':'')+' i planen, men intet er registreret i HR'});
   });
   return issues;}
 function schIssuePersons(issues,lvls){
@@ -3936,7 +3869,16 @@ function schGridHtml(key,wk,mode){
       +(mode==='admin'&&n>0?' <span class="sch-count">'+n+'</span>':'')+'</div>';
   });
   order.forEach((o,oi)=>{
-    h+='<div class="sch-rh"><span class="sch-dot sch-dot-'+schDotCls(o)+'"></span>'+esc(o.navn)+(SCH_TYPE_LABEL[o.type]?'<small>'+SCH_TYPE_LABEL[o.type]+'</small>':'')+'</div>';
+    let times='';
+    if(o.type==='tandlaege'||o.type==='kirurg'){
+      SCH_DAYS.forEach(dk=>{
+        const dd=wk.days[dk];
+        if(!dd||dd.lukket)return;
+        const rr=(dd.raekker||[]).find(x=>x.type===o.type&&x.navn===o.navn);
+        if(rr&&rr.tid)times+='<div class="sch-rtime"><span>'+SCH_DAYNAMES[dk].slice(0,3)+'</span>'+tfmt(rr.tid.fra)+'–'+tfmt(rr.tid.til)+'</div>';
+      });
+    }
+    h+='<div class="sch-rh"><span class="sch-dot sch-dot-'+schDotCls(o)+'"></span>'+esc(o.navn)+(SCH_TYPE_LABEL[o.type]?'<small>'+SCH_TYPE_LABEL[o.type]+'</small>':'')+times+'</div>';
     SCH_DAYS.forEach(dk=>{
       const day=wk.days[dk];
       if(!day||day.lukket){h+='<div class="sch-c sch-closed"></div>';return;}
@@ -3950,7 +3892,7 @@ function schGridHtml(key,wk,mode){
       const rowBad=issuesByDay[dk].some(i=>i.ri===ri&&i.lvl==='fejl');
       let c='';
       const rc=schRowCls(r);
-      if(r.tid)c+='<div class="sch-tid'+(r.type==='tandplejer'?' sch-tid-tp':'')+'">'+(r.type==='tandplejer'?'':'<b>'+esc(r.navn)+'</b> ')+'møder <b>'+tfmt(r.tid.fra)+'</b> · går <b>'+tfmt(r.tid.til)+'</b></div>';
+      if(r.tid&&r.type==='tandplejer')c+='<div class="sch-tid'+(r.type==='tandplejer'?' sch-tid-tp':'')+'">'+(r.type==='tandplejer'?'':'<b>'+esc(r.navn)+'</b> ')+'møder <b>'+tfmt(r.tid.fra)+'</b> · går <b>'+tfmt(r.tid.til)+'</b></div>';
       const fm=(r.fm||[]),em=(r.em||[]);
       fm.forEach(v=>{c+=schVagtHtml(v,day,ip,rc);});
       if(fm.length&&em.length)c+='<div class="sch-split"></div>';
@@ -3965,18 +3907,18 @@ function schGridHtml(key,wk,mode){
     const day=wk.days[dk];
     if(!day||day.lukket){h+='<div class="sch-c sch-closed"></div>';return;}
     let c='';
-    (day.fravaer||[]).forEach(a=>{
+    [...(day.fravaer||[])].sort((a,b)=>String(a.person).localeCompare(String(b.person),'da')).forEach(a=>{
       if(a.type==='barsel'&&mode!=='admin')return;
       c+='<div class="sch-abs-chip'+(a.type==='fast fri'||a.type==='barsel'||a.type==='hjemmearbejde'?' sch-abs-soft':'')+'"><b>'+esc(a.person)+'</b> '+esc(a.type)+(a.note?' · '+esc(a.note):'')+'</div>';
     });
     const inPlan=new Set((day.fravaer||[]).map(a=>a.person.toLowerCase()));
-    EMPLOYEES.filter(e=>e.id!=='test').forEach(e=>{
+    EMPLOYEES.filter(e=>e.id!=='test').sort(byEmpName).forEach(e=>{
       schHrAbsence(e.id,day.dato).forEach(r=>{
         c+='<div class="sch-abs-chip sch-abs-hr" title="Fra HR-systemet"><b>'+esc(e.name.split(' ')[0])+'</b> '+esc(schHrLabel(r))+' <span style="opacity:.7">HR</span></div>';
       });
     });
     if(day.praktikant)c+='<div class="sch-abs-chip sch-abs-soft"><b>'+esc(day.praktikant.person)+'</b> praktikant</div>';
-    h+='<div class="sch-c sch-absrow">'+(c||'<span style="color:#bbb">–</span>')+'</div>';
+    h+='<div class="sch-c sch-absrow'+(mode==='admin'?' sch-click':'')+'"'+(mode==='admin'?' onclick="schOpenAbsEdit(\''+dk+'\')" title="Klik for at rette fraværet i planen"':'')+'>'+(c||'<span style="color:#bbb">–</span>')+'</div>';
   });
   h+='</div></div>';
   return h;}
@@ -3984,12 +3926,18 @@ function schIssuesHtml(wk){
   let all=[];
   SCH_DAYS.forEach(dk=>{schCheckDay(wk.days[dk]).forEach(i=>all.push({...i,dk}));});
   const f=all.filter(i=>i.lvl==='fejl'),a=all.filter(i=>i.lvl==='advarsel'),inf=all.filter(i=>i.lvl==='info');
+  window._schInfo=inf;
   const line=(i,bg,bd,tc)=>'<div style="background:'+bg+';border:1px solid '+bd+';color:'+tc+';border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.45;margin-bottom:6px"><b>'+SCH_DAYNAMES[i.dk]+':</b> '+esc(i.txt)+'</div>';
   return'<div class="card"><div class="sec-title">Regeltjek'+(f.length?' <span class="sec-sub" style="color:#a32020">'+f.length+' skal løses</span>':' <span class="sec-sub" style="color:#2d7a1f">ingen fejl</span>')+'</div>'
     +(f.length+a.length===0?'<div style="font-size:13px;color:#2d7a1f">✓ Alle tandlæger har assistent, receptionen er bemandet, ingen står to steder, og fraværet stemmer med HR.</div>':'')
     +f.map(i=>line(i,'#fde8e8','#f5b8b8','#a32020')).join('')
     +a.map(i=>line(i,'#fef9e8','#f5dfa0','#8a6a00')).join('')
-    +(inf.length?'<details style="margin-top:10px"><summary style="font-size:12px;color:#666;cursor:pointer;padding:4px 0">'+inf.length+' fraværsdag'+(inf.length!==1?'e':'')+' i planen er ikke registreret i HR – vis</summary><div style="margin-top:6px">'+inf.map(i=>line(i,'#f5f5f0','#e5e5e0','#555')).join('')+'</div></details>':'')
+    +(inf.length?'<details'+(window._schInfoOpen?' open':'')+' ontoggle="window._schInfoOpen=this.open" style="margin-top:10px"><summary style="font-size:12px;color:#666;cursor:pointer;padding:4px 0">'+inf.length+' fraværsdag'+(inf.length!==1?'e':'')+' i planen er ikke registreret i HR – vis</summary><div style="margin-top:6px">'
+      +inf.map((i,ii)=>'<div style="background:#f5f5f0;border:1px solid #e5e5e0;color:#555;border-radius:9px;padding:8px 11px;font-size:12px;line-height:1.45;margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">'
+        +'<span style="flex:1;min-width:200px"><b>'+SCH_DAYNAMES[i.dk]+':</b> '+esc(i.txt)+'</span>'
+        +'<button class="btn-sm" style="background:#6c63d4;color:white;border-color:#6c63d4" onclick="schOpenHrReg('+ii+')">Registrér</button>'
+        +'<button class="btn-sm" onclick="openEmpFromSidebar(\''+i.empId+'\')">Gå til medarbejder</button></div>').join('')
+      +'</div></details>':'')
     +'</div>';}
 
 // ------------------------------------------------------------
@@ -4010,6 +3958,7 @@ async function renderSchedule(mode){
     +'<button class="btn-sm" onclick="schGoToday()">I dag</button>'
     +'<button class="btn-sm" style="min-width:40px;min-height:36px" onclick="schNav(1)" aria-label="Næste uge">→</button>'
     +(mode==='admin'?'<button class="btn-sm" style="background:#ede8fd;color:#4a3ab5;border-color:#c5b8f5" onclick="schOpenAbsence()">+ Meld fravær</button>'
+      +'<button class="btn-sm" onclick="schExportWord()">Hent som Word</button>'
       +'<label class="btn-sm" style="cursor:pointer">Importér planer<input type="file" accept=".json,application/json" style="display:none" onchange="schImportFile(this)"></label>':'')
     +'</div>';
   if(!wk){
@@ -4201,58 +4150,157 @@ function schOpenAbsence(){
   const today=schTodayStr();
   const openDays=SCH_DAYS.filter(dk=>wk.days[dk]&&!wk.days[dk].lukket);
   const defDay=openDays.find(dk=>wk.days[dk].dato===today)||openDays[0];
+  const defDate=defDay?wk.days[defDay].dato:schDayDate(key,0);
   window._schAbs={step:1};
   schModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
     +'<div style="font-size:15px;font-weight:600">Meld fravær</div><button class="btn-sm" onclick="schCloseModal()">Luk</button></div>'
-    +'<div class="form-group"><label class="form-label" for="sch-a-person">Hvem</label><input type="text" id="sch-a-person" list="sch-persons" placeholder="fx Pernille"></div>'
-    +'<div class="form-row"><div class="form-group"><label class="form-label" for="sch-a-day">Dag</label><select id="sch-a-day">'
-    +openDays.map(dk=>'<option value="'+dk+'"'+(dk===defDay?' selected':'')+'>'+SCH_DAYNAMES[dk]+' '+schShortDate(wk.days[dk].dato)+'</option>').join('')
-    +'</select></div><div class="form-group"><label class="form-label" for="sch-a-type">Årsag</label><select id="sch-a-type">'
-    +SCH_ABS_TYPES.map(t=>'<option value="'+t.v+'">'+t.l+'</option>').join('')+'</select></div></div>'
+    +'<div class="form-group"><label class="form-label" for="sch-a-person">Hvem</label><input type="text" id="sch-a-person" list="sch-persons" placeholder="fx Pernille eller Ida"></div>'
+    +'<div class="form-row"><div class="form-group"><label class="form-label" for="sch-a-from">Fra dato</label><input type="date" id="sch-a-from" value="'+defDate+'" onchange="const t=document.getElementById(\'sch-a-to\');if(t&&(!t.value||t.value<this.value))t.value=this.value"></div>'
+    +'<div class="form-group"><label class="form-label" for="sch-a-to">Til dato</label><input type="date" id="sch-a-to" value="'+defDate+'"></div></div>'
+    +'<div class="form-group"><label class="form-label" for="sch-a-type">Årsag</label><select id="sch-a-type">'
+    +SCH_ABS_TYPES.map(t=>'<option value="'+t.v+'">'+t.l+'</option>').join('')+'</select></div>'
     +'<div class="form-group"><label class="form-label" for="sch-a-note">Note (valgfri)</label><input type="text" id="sch-a-note"></div>'
-    +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:14px;cursor:pointer"><input type="checkbox" id="sch-a-hr" checked style="width:16px;height:16px"> Registrér også i HR-systemet</label>'
+    +'<label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:6px;cursor:pointer"><input type="checkbox" id="sch-a-hr" checked style="width:16px;height:16px"> Registrér også i HR-systemet</label>'
+    +'<div style="font-size:11px;color:#999;margin-bottom:14px">Er det en tandlæge eller tandplejer, fjernes hele hendes række fra planen i perioden. Klinikassistenterne fra rækken flyttes til "Uden tandlæge", så du kan flytte dem.</div>'
     +schPersonList()
-    +'<button class="btn btn-primary" style="width:100%" onclick="schSubmitAbsence()">Fjern fra planen og find afløser</button>');
+    +'<button class="btn btn-primary" style="width:100%" onclick="schSubmitAbsence()">Fjern fra planen</button>');
   setTimeout(()=>document.getElementById('sch-a-person')?.focus(),50);}
+const SCH_NOPROV='Uden tandlæge';
+function schDatesBetween(a,b){
+  const out=[];let d=new Date(a+'T12:00:00');const end=new Date(b+'T12:00:00');
+  while(d<=end&&out.length<200){const wd=d.getDay();if(wd>=1&&wd<=5)out.push(dayStr(d.getFullYear(),d.getMonth(),d.getDate()));d.setDate(d.getDate()+1);}
+  return out;}
+// Fjern en person fra én dag. Returnerer hvad der blev fjernet.
+function schRemovePersonFromDay(day,person,typ,note){
+  const res={rows:[],shifts:[],moved:[],pname:null};
+  const keep=[];
+  (day.raekker||[]).forEach((r,ri)=>{
+    if(['tandlaege','kirurg','tandplejer'].includes(r.type)&&schSameName(r.navn,person)){
+      res.pname=r.navn;res.rows.push({row:JSON.parse(JSON.stringify(r)),idx:ri});
+      ['fm','em'].forEach(sl=>(r[sl]||[]).forEach(v=>{if(v.person&&!schSameName(v.person,person))res.moved.push({sl,v});}));
+    }else keep.push(r);
+  });
+  day.raekker=keep;
+  day.raekker.forEach((r,ri)=>['fm','em'].forEach(sl=>{
+    r[sl]=(r[sl]||[]).filter(v=>{
+      if(schSameName(v.person,person)){res.pname=res.pname||v.person;res.shifts.push({ri,sl,row:r.navn,fra:v.fra,til:v.til,note:v.note});return false;}
+      return true;
+    });
+  }));
+  if(res.moved.length){
+    let nr=day.raekker.find(r=>r.type==='oevrige'&&r.navn===SCH_NOPROV);
+    if(!nr){nr={type:'oevrige',navn:SCH_NOPROV,fm:[],em:[]};day.raekker.push(nr);}
+    res.moved.forEach(m=>(nr[m.sl]=nr[m.sl]||[]).push(Object.assign({},m.v,{note:(m.v.note?m.v.note+' · ':'')+'var hos '+(res.pname||person)})));
+    // fjern skift-registreringer der peger på "Uden tandlæge" (indeks ændret)
+    res.shifts.forEach(s=>{s.ri=day.raekker.findIndex(r=>r.navn===s.row);});
+  }
+  const pname=res.pname||(person.charAt(0).toUpperCase()+person.slice(1));
+  res.pname=pname;
+  day.fravaer=(day.fravaer||[]).filter(a=>!schSameName(a.person,person));
+  const fe={person:pname,type:typ};
+  if(note)fe.note=note;
+  if(res.rows.length)fe.raekke=res.rows[0];
+  day.fravaer.push(fe);
+  return res;}
+// Sæt en fjernet tandlæge-række tilbage (bruges når fraværet slettes igen)
+function schRestoreRow(day,saved){
+  if(!saved||!saved.row)return false;
+  if((day.raekker||[]).some(r=>r.type===saved.row.type&&schSameName(r.navn,saved.row.navn)))return false;
+  const nr=day.raekker.find(r=>r.type==='oevrige'&&r.navn===SCH_NOPROV);
+  if(nr){
+    ['fm','em'].forEach(sl=>(saved.row[sl]||[]).forEach(v=>{
+      if(!v.person)return;
+      const i=(nr[sl]||[]).findIndex(x=>schSameName(x.person,v.person)&&x.fra===v.fra&&x.til===v.til);
+      if(i>=0)nr[sl].splice(i,1);
+    }));
+    if(!(nr.fm||[]).length&&!(nr.em||[]).length)day.raekker=day.raekker.filter(r=>r!==nr);
+  }
+  day.raekker.splice(Math.min(saved.idx,day.raekker.length),0,saved.row);
+  return true;}
 async function schSubmitAbsence(){
   const person=(document.getElementById('sch-a-person')?.value||'').trim();
-  const dk=document.getElementById('sch-a-day')?.value;
+  const from=document.getElementById('sch-a-from')?.value;
+  let to=document.getElementById('sch-a-to')?.value||from;
   const typ=document.getElementById('sch-a-type')?.value;
   const note=(document.getElementById('sch-a-note')?.value||'').trim();
   const toHr=document.getElementById('sch-a-hr')?.checked;
   if(!person){toast('Skriv hvem');return;}
-  const key=window._schWeek,wk=SCH_CACHE[key],day=wk.days[dk];
-  const removed=[];
-  let pname=person.charAt(0).toUpperCase()+person.slice(1);
-  (day.raekker||[]).forEach((r,ri)=>['fm','em'].forEach(sl=>{
-    r[sl]=(r[sl]||[]).filter(v=>{
-      if(schSameName(v.person,person)){pname=v.person;removed.push({ri,sl,row:r.navn,fra:v.fra,til:v.til,note:v.note});return false;}
-      return true;
+  if(!from){toast('Vælg fra-dato');return;}
+  if(to<from)to=from;
+  const dates=schDatesBetween(from,to);
+  if(!dates.length){toast('Perioden har ingen hverdage');return;}
+  if(dates.length>60&&!confirm('Perioden er '+dates.length+' hverdage. Fortsæt?'))return;
+  // grupper datoer pr. uge
+  const byWeek={};
+  dates.forEach(ds=>{const t=isoWeekOfDate(new Date(ds+'T12:00:00'));const k=isoWeekKey(t.y,t.w);(byWeek[k]=byWeek[k]||[]).push(ds);});
+  const days=[],noPlan=[],closed=[];
+  let pname=null;
+  for(const k of Object.keys(byWeek).sort()){
+    const wk=await schLoadWeek(k);
+    if(!wk){noPlan.push(...byWeek[k]);continue;}
+    const parts=[];
+    byWeek[k].forEach(ds=>{
+      const dk=SCH_DAYS.find(x=>wk.days[x]&&wk.days[x].dato===ds);
+      if(!dk){noPlan.push(ds);return;}
+      const day=wk.days[dk];
+      if(day.lukket){closed.push(ds);return;}
+      const res=schRemovePersonFromDay(day,person,typ,note);
+      pname=pname||res.pname;
+      days.push({key:k,dk,ds,res});
+      parts.push(SCH_DAYNAMES[dk]+(res.rows.length?' (række fjernet)':res.shifts.length?' ('+res.shifts.length+' vagt'+(res.shifts.length>1?'er':'')+' fjernet)':''));
     });
-  }));
-  day.fravaer=(day.fravaer||[]).filter(a=>!schSameName(a.person,person));
-  day.fravaer.push({person:pname,type:typ,...(note?{note}:{})});
+    if(parts.length){
+      try{await schSaveWeek(k,wk,(pname||person)+' meldt '+typ+': '+parts.join(', '));}
+      catch(e){toast('Kunne ikke gemme uge '+schParseKey(k).w+': '+e.message);await schLoadWeek(k,true);return;}
+    }
+  }
+  pname=pname||(person.charAt(0).toUpperCase()+person.slice(1));
   let hrMsg='';
-  try{
-    await schSaveWeek(key,wk,SCH_DAYNAMES[dk]+' · '+pname+' meldt '+typ+(removed.length?' – fjernet fra '+removed.map(x=>x.row+' '+tfmt(x.fra)+'–'+tfmt(x.til)).join(', '):''));
-  }catch(e){toast('Kunne ikke gemme: '+e.message);await schLoadWeek(key,true);return;}
   if(toHr){
     const emp=schEmpByName(person);
     const t=SCH_ABS_TYPES.find(x=>x.v===typ);
     if(emp&&t){
-      const exists=schHrAbsence(emp.id,day.dato).length>0;
-      if(exists){hrMsg='Der lå allerede en registrering i HR for '+emp.name+' den dag, så der er ikke oprettet en ny.';}
-      else{
-        const req={userId:emp.id,userName:emp.name,...t.hr,from:day.dato,to:day.dato,days:1,hours:null,note:note||'Meldt via arbejdsplanen',
+      const overlap=dates.some(ds=>schHrAbsence(emp.id,ds).length>0);
+      const workDays=dates.filter(ds=>!closed.includes(ds)).length;
+      if(overlap){hrMsg='Der ligger allerede en registrering i HR for '+emp.name+' i perioden, så der er ikke oprettet en ny. Ret den i HR, hvis den skal udvides.';}
+      else if(workDays){
+        const req={userId:emp.id,userName:emp.name,...t.hr,from,to,days:workDays,hours:null,note:note||'Meldt via arbejdsplanen',
           status:'approved',createdAt:new Date().toISOString(),registeredByAdmin:true};
-        try{await saveRequest(req);allRequests.push(req);hrMsg='Registreret i HR som '+t.l.toLowerCase()+'.';}
+        try{await saveRequest(req);allRequests.push(req);hrMsg='Registreret i HR som '+t.l.toLowerCase()+' ('+workDays+' dag'+(workDays>1?'e':'')+').';}
         catch(e){hrMsg='Kunne ikke registrere i HR: '+e.message;}
       }
     }else if(!emp){hrMsg=person+' findes ikke i HR-systemet, så fraværet er kun noteret i planen.';}
   }
-  window._schAbs={dk,person:pname,removed,hrMsg};
-  schRenderSuggestions();
+  // Én dag i den viste uge uden fjernet række: brug den kendte afløser-visning
+  if(days.length===1&&days[0].key===window._schWeek&&!days[0].res.rows.length){
+    window._schAbs={dk:days[0].dk,person:pname,removed:days[0].res.shifts,hrMsg};
+    schRenderSuggestions();render();return;
+  }
+  window._schAbs=null;
+  schRenderRangeSummary(pname,typ,from,to,days,noPlan,closed,hrMsg);
   render();}
+function schRenderRangeSummary(pname,typ,from,to,days,noPlan,closed,hrMsg){
+  const per=from===to?schShortDate(from):schShortDate(from)+' – '+schShortDate(to);
+  let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">'
+    +'<div style="font-size:15px;font-weight:600">'+esc(pname)+' · '+esc(typ)+' · '+per+'</div>'
+    +'<button class="btn-sm" onclick="schCloseModal()">Færdig</button></div>';
+  if(hrMsg)h+='<div class="info-box info-box-info">'+esc(hrMsg)+'</div>';
+  if(!days.length)h+='<div style="font-size:13px;color:#666;margin-bottom:8px">Der er ingen åbne dage med plan i perioden, så intet er ændret i planen.</div>';
+  days.forEach(d=>{
+    const r=d.res;
+    h+='<div style="border:1px solid #e5e5e0;border-radius:10px;padding:9px 12px;margin-bottom:6px">'
+      +'<div style="font-size:13px;font-weight:600">'+SCH_DAYNAMES[d.dk]+' '+schShortDate(d.ds)+' <span style="font-weight:400;color:#999">uge '+schParseKey(d.key).w+'</span></div>'
+      +'<div style="font-size:12px;color:#555;margin-top:3px">'
+      +(r.rows.length?'Rækken er fjernet fra planen.':'')
+      +(r.moved.length?'<br>Flyttet til "'+SCH_NOPROV+'": '+r.moved.map(m=>esc(m.v.person)+' '+tfmt(m.v.fra)+'–'+tfmt(m.v.til)).join(', '):'')
+      +(r.shifts.length?(r.rows.length?'<br>':'')+'Vagter fjernet: '+r.shifts.map(s=>esc(s.row)+' '+tfmt(s.fra)+'–'+tfmt(s.til)).join(', '):'')
+      +(!r.rows.length&&!r.shifts.length?'Ingen vagter den dag – fraværet er noteret.':'')
+      +'</div></div>';
+  });
+  if(closed.length)h+='<div style="font-size:12px;color:#888;margin-top:6px">Klinikken er lukket: '+closed.map(schShortDate).join(', ')+'</div>';
+  if(noPlan.length)h+='<div style="font-size:12px;color:#a35a00;margin-top:4px">Ingen plan oprettet endnu: '+noPlan.map(schShortDate).join(', ')+'. Meld fraværet igen, når ugen er oprettet.</div>';
+  if(days.some(d=>d.res.rows.length))h+='<div style="font-size:11px;color:#aaa;margin-top:8px">Fortryder du, så slet fraværet under "Fravær" på dagen – så kommer rækken tilbage.</div>';
+  schModal(h);}
 function schProviderNames(wk){
   const s=new Set();
   SCH_DAYS.forEach(dk=>{const d=wk.days[dk];if(d&&!d.lukket)(d.raekker||[]).forEach(r=>{if(r.type!=='funktion'&&r.type!=='oevrige')s.add(r.navn.toLowerCase());});});
@@ -4378,6 +4426,500 @@ async function schImportFile(input){
   toast(ok+' uger importeret ✓',3500);
   if(!window._schWeek||!SCH_META.includes(window._schWeek))window._schWeek=await schDefaultWeek();
   render();}
+
+// Sortér medarbejdere alfabetisk (dansk rækkefølge, æ ø å til sidst)
+function byEmpName(a,b){return String(a.name||'').localeCompare(String(b.name||''),'da');}
+
+// ============================================================
+// NY ADMIN-MENU (dec. 2026)
+// ------------------------------------------------------------
+// Grupperet sidebar: Dagligt / Fravær og løn / Medarbejdere
+// (efter rolle, kan foldes ud) / Indstillinger nederst.
+// Grupper der er foldet ud huskes i localStorage 'asbGroups'.
+// Rollen findes ud fra ASB_ROLE_IDS; alle andre er klinikassistenter.
+// ============================================================
+const ASB_ROLE_IDS={
+  tp:['ernisa','ditte','agnes','rie','annemarie','anne-marie'],
+  tl:['lotte','marianne','frederik','jacob','ida'],
+  ov:['test']
+};
+const ASB_GROUPS=[
+  {k:'ka',name:'Klinikassistenter',dot:'#1D9E75'},
+  {k:'tp',name:'Tandplejere',dot:'#7F77DD'},
+  {k:'tl',name:'Tandlæger',dot:'#378ADD'},
+  {k:'ov',name:'Øvrige',dot:'#B3B3B3'}
+];
+const ASB_ICONS={
+  admindash:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+  requests:'M4 6h16v12H4zM4 7l8 6 8-6',
+  arbejdsplan:'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  adminmessages:'M4 5h16v11H8l-4 4z',
+  fravaer:'M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z',
+  payroll:'M12 3v18M17 7H9.5a2.5 2.5 0 0 0 0 5h5a2.5 2.5 0 0 1 0 5H7',
+  yearend:'M4 6h16v14H4zM4 10h16M9 15l2 2 4-4',
+  birthdays:'M4 11h16v9H4zM12 11V7M9 4c0 1.5 3 3 3 3s3-1.5 3-3a3 3 0 0 0-6 0',
+  manage:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM4 12h2M18 12h2M12 4v2M12 18v2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4',
+  myprofile:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 4-6 8-6s8 2 8 6'
+};
+function asbRole(emp){
+  for(const k of ['tp','tl','ov']) if(ASB_ROLE_IDS[k].includes(emp.id)) return k;
+  return 'ka';}
+function asbOpenGroups(){
+  try{return JSON.parse(localStorage.getItem('asbGroups')||'{"ka":true}');}catch(e){return{ka:true};}}
+function asbToggleGroup(k){
+  const g=asbOpenGroups();g[k]=!g[k];
+  try{localStorage.setItem('asbGroups',JSON.stringify(g));}catch(e){}
+  render();}
+function asbIcon(id){return'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(ASB_ICONS[id]||'')+'"/></svg>';}
+function asbUnreadCount(){return(window._messages||[]).filter(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise')).length;}
+function asbPendingCount(){return allRequests.filter(r=>r.status==='pending'&&!r.archived).length;}
+function asbSickToday(){
+  const t=dayStr(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+  return new Set(allRequests.filter(r=>r.type==='sick'&&r.status!=='rejected'&&!r.archived&&r.from&&r.from<=t&&(r.to||r.from)>=t).map(r=>r.userId)).size;}
+function asbItem(id,label,badge,badgeCls){
+  const active=tab===id;
+  return'<button class="asb-it'+(active?' on':'')+'" onclick="switchTab(\''+id+'\')"'+(active?' aria-current="page"':'')+'>'+asbIcon(id)+'<span>'+label+'</span>'
+    +(badge?'<span class="asb-bd '+(badgeCls||'')+'">'+badge+'</span>':'')+'</button>';}
+function asbFilter(v){
+  const q=String(v||'').trim().toLowerCase();
+  document.querySelectorAll('.asb-emp').forEach(el=>{el.style.display=!q||el.dataset.name.includes(q)?'':'none';});
+  document.querySelectorAll('.asb-grp').forEach(el=>{
+    const list=el.querySelector('.asb-grp-list');
+    if(!list)return;
+    if(q){list.style.display='';el.style.display=[...list.querySelectorAll('.asb-emp')].some(x=>x.style.display!=='none')?'':'none';}
+    else{list.style.display=list.dataset.open==='1'?'':'none';el.style.display='';}
+  });}
+function renderAdminSidebar(){
+  const emps=EMPLOYEES.filter(e=>!e.isAdmin).sort(byEmpName);
+  const open=asbOpenGroups();
+  const pend=asbPendingCount(),sick=asbSickToday(),unread=asbUnreadCount();
+  const payN=payrollAll().filter(r=>payrollState(r)!=='done').length;
+  let h='<aside class="asb" aria-label="Administration">';
+  h+='<div class="asb-top">'
+    +'<div style="display:flex;align-items:center;gap:10px"><div class="asb-logo">HR</div><div><div style="font-size:14px;font-weight:600;color:#1a1a1a">HR Selvbetjening</div><div style="font-size:11px;color:#888">Tandlægerne Nissen og Jensen</div></div></div>'
+    +'<label for="asb-q" class="asb-sr">Søg medarbejder</label>'
+    +'<input id="asb-q" type="search" class="asb-search" placeholder="Søg medarbejder" oninput="asbFilter(this.value)">'
+    +'</div>';
+  h+='<button class="asb-status" onclick="switchTab(\'requests\')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
+    +'<span><b>'+pend+'</b> afventer godkendelse · <b>'+sick+'</b> syg'+(sick!==1?'e':'')+' i dag</span></button>';
+  h+='<nav class="asb-nav">';
+  h+='<div class="asb-sh">Dagligt</div>'
+    +asbItem('admindash','Overblik')
+    +asbItem('requests','Anmodninger',pend||'','asb-amb')
+    +asbItem('arbejdsplan','Arbejdsplan')
+    +asbItem('adminmessages','Beskeder',unread||'','asb-pur');
+  h+='<div class="asb-sh">Fravær og løn</div>'
+    +asbItem('fravaer','Fravær')
+    +asbItem('payroll','Til løn',payN||'','asb-red')
+    +asbItem('yearend','Årsafslutning');
+  h+='<div class="asb-sh" style="display:flex;justify-content:space-between"><span>Medarbejdere</span><span style="font-weight:500">'+emps.length+'</span></div>';
+  ASB_GROUPS.forEach(g=>{
+    const list=emps.filter(e=>asbRole(e)===g.k);
+    if(!list.length)return;
+    const isOpen=!!open[g.k];
+    h+='<div class="asb-grp"><button class="asb-it asb-gh" onclick="asbToggleGroup(\''+g.k+'\')" aria-expanded="'+isOpen+'">'
+      +'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" style="'+(isOpen?'transform:rotate(90deg)':'')+'"><path d="M9 6l6 6-6 6"/></svg>'
+      +'<span class="asb-dot" style="background:'+g.dot+'"></span><span>'+g.name+'</span><span class="asb-n">'+list.length+'</span></button>'
+      +'<div class="asb-grp-list" data-open="'+(isOpen?'1':'0')+'" style="'+(isOpen?'':'display:none')+'">';
+    list.forEach(emp=>{
+      const ci=empIndex(emp.id);
+      const {bg,tc}=empColor(ci>=0?ci:0);
+      const active=tab==='employees'&&adminEmpId===emp.id;
+      const onBarsel=emp.id==='agnes';
+      h+='<button class="asb-it asb-emp'+(active?' on':'')+'" data-name="'+emp.name.toLowerCase()+'" onclick="openEmpFromSidebar(\''+emp.id+'\')">'
+        +'<span class="asb-av" style="background:'+bg+';color:'+tc+'">'+emp.initials+'</span><span>'+emp.name.split(' ')[0]+'</span>'
+        +(onBarsel?'<span class="asb-bd" style="background:#f3f3ef;color:#777;font-weight:500">barsel</span>':'')+'</button>';
+    });
+    h+='</div></div>';
+  });
+  h+='</nav>';
+  h+='<div class="asb-bottom">'+asbItem('birthdays','Fødselsdage og jubilæer')+asbItem('manage','Administrer')+asbItem('myprofile','Min profil')+'</div>';
+  return h+'</aside>';}
+
+// ------------------------------------------------------------
+// FRAVÆR: én side med to faner (Sygdom / Andet fravær).
+// Registrering sker på den enkelte medarbejder.
+// ------------------------------------------------------------
+function fravSetTab(t){window._fravTab=t;render();}
+function renderAdminFravaer(){
+  const t=window._fravTab||'sick';
+  const btn=(id,label)=>'<button onclick="fravSetTab(\''+id+'\')" class="fv-tab'+(t===id?' on':'')+'">'+label+'</button>';
+  const head='<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px">'
+    +btn('sick','Sygdom')+btn('other','Andet fravær')
+    +(t==='other'?'<span style="margin-left:auto;font-size:12px;color:#666;background:white;border:1px solid #e5e5e0;border-radius:8px;padding:7px 11px">Kursus, læge, sygehus m.m. registreres på den enkelte medarbejder</span>':'')+'</div>';
+  if(t==='sick')return head+renderAdminSick();
+  const list=renderAdminOtherAbsence(true);
+  return head+(list.trim()?list:'<div class="card"><div class="empty">Ingen kursusdage eller andet fravær registreret endnu.<br>Registrér det under den enkelte medarbejder.</div></div>');}
+
+// ============================================================
+// BESKEDER SOM CHAT
+// ------------------------------------------------------------
+// Admin: samtaleliste til venstre, tråd til højre. På mobil
+// vises listen først og tråden i fuld skærm med en tilbage-pil.
+// Medarbejder: kun tråden med Louise.
+// Enter sender, Shift+Enter giver ny linje. "Set" vises under
+// din seneste besked, når modtageren har læst den (readBy).
+// ============================================================
+function chatEsc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function chatDayLabel(iso){
+  const d=new Date(iso),t=new Date();
+  const ds=x=>x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate();
+  const y=new Date();y.setDate(y.getDate()-1);
+  if(ds(d)===ds(t))return'I dag';
+  if(ds(d)===ds(y))return'I går';
+  const diff=(t-d)/86400000;
+  if(diff<7)return d.toLocaleDateString('da-DK',{weekday:'long'}).replace(/^./,c=>c.toUpperCase());
+  return d.toLocaleDateString('da-DK',{day:'numeric',month:'long',year:d.getFullYear()!==t.getFullYear()?'numeric':undefined});}
+function chatListTime(iso){
+  const d=new Date(iso),t=new Date();
+  if(d.toDateString()===t.toDateString())return d.toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}).replace(':','.');
+  if((t-d)/86400000<7)return d.toLocaleDateString('da-DK',{weekday:'short'}).replace('.','');
+  return d.toLocaleDateString('da-DK',{day:'numeric',month:'numeric'});}
+function chatThreadHtml(msgs,meId,other,opts){
+  // other: {name, sub, initials, bg, tc}; opts: {canDelete, back, inputPh, sendFn}
+  let body='';
+  let lastDay='';
+  msgs.forEach((m,i)=>{
+    const day=chatDayLabel(m.createdAt);
+    if(day!==lastDay){body+='<div class="ch-day">'+day+'</div>';lastDay=day;}
+    const mine=m.fromId===meId;
+    const next=msgs[i+1];
+    const endRun=!next||(next.fromId===meId)!==mine||chatDayLabel(next.createdAt)!==day;
+    const time=new Date(m.createdAt).toLocaleTimeString('da-DK',{hour:'2-digit',minute:'2-digit'}).replace(':','.');
+    body+='<div class="ch-row'+(mine?' me':'')+'">'
+      +(!mine?(endRun?'<span class="ch-av" style="background:'+other.bg+';color:'+other.tc+'">'+chatEsc(other.initials)+'</span>':'<span class="ch-avsp"></span>'):'')
+      +(opts.canDelete?'<button class="ch-del" onclick="deleteMessage(\''+m.id+'\')" aria-label="Slet besked" title="Slet besked">×</button>':'')
+      +'<div class="ch-b'+(mine?' me':'')+(endRun?' end':'')+'" title="'+time+'">'+chatEsc(m.text).replace(/\n/g,'<br>')+'</div></div>';
+  });
+  const lastMine=[...msgs].reverse().find(m=>m.fromId===meId);
+  if(lastMine&&msgs[msgs.length-1]===lastMine){
+    const seen=(lastMine.readBy||[]).some(id=>id!==meId);
+    body+='<div class="ch-seen">'+(seen?'Set':'Sendt')+'</div>';
+  }
+  if(!msgs.length)body='<div class="ch-empty">Ingen beskeder endnu. Skriv den første herunder.</div>';
+  return'<div class="ch-thread">'
+    +'<div class="ch-head">'
+    +(opts.back?'<button class="ch-back" onclick="'+opts.back+'" aria-label="Tilbage til samtaler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>':'')
+    +'<span class="ch-av lg" style="background:'+other.bg+';color:'+other.tc+'">'+chatEsc(other.initials)+'</span>'
+    +'<div><div style="font-size:15px;font-weight:600;color:#1a1a1a">'+chatEsc(other.name)+'</div><div style="font-size:12px;color:#888">'+chatEsc(other.sub||'')+'</div></div></div>'
+    +'<div class="ch-body" id="ch-body">'+body+'</div>'
+    +'<div class="ch-input"><label for="ch-text" class="asb-sr">Skriv en besked</label>'
+    +'<textarea id="ch-text" rows="1" placeholder="'+chatEsc(opts.inputPh)+'" onkeydown="chatKey(event,\''+opts.sendFn+'\')" oninput="chatGrow(this)"></textarea>'
+    +'<button class="ch-send" onclick="'+opts.sendFn+'()" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div>'
+    +'</div>';}
+function chatKey(e,fn){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();window[fn]();}}
+function chatGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+function chatAfterRender(focus){
+  setTimeout(()=>{
+    const b=document.getElementById('ch-body');if(b)b.scrollTop=b.scrollHeight;
+    if(focus){const t=document.getElementById('ch-text');if(t&&window.innerWidth>640)t.focus();}
+  },30);}
+async function chatMarkRead(msgs,meId){
+  for(const m of msgs){
+    if(m.toId===meId&&!(m.readBy||[]).includes(meId)){
+      try{await markMessageRead(m.id,meId);m.readBy=[...(m.readBy||[]),meId];}catch(e){console.error(e);}
+    }
+  }}
+
+// --- Admin ---
+function chatOpen(empId){window._chatSel=empId;window._chatThread=true;render();}
+function chatBack(){window._chatThread=false;render();}
+function chatNewPick(sel){if(sel.value){chatOpen(sel.value);}}
+async function renderAdminMessages(){
+  const msgs=(window._messages||[]).slice().sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  const groups={};
+  msgs.forEach(m=>{
+    const other=m.fromId==='louise'?m.toId:m.fromId;
+    (groups[other]=groups[other]||[]).push(m);
+  });
+  const ids=Object.keys(groups).sort((a,b)=>new Date(groups[b][groups[b].length-1].createdAt)-new Date(groups[a][groups[a].length-1].createdAt));
+  const isMobile=window.innerWidth<=640;
+  let sel=window._chatSel;
+  if(!sel&&!isMobile)sel=ids[0];
+  const empOf=id=>EMPLOYEES.find(e=>e.id===id);
+  const colorOf=id=>{const ci=empIndex(id);return empColor(ci>=0?ci:0);};
+  const roleName=id=>{const e=empOf(id);if(!e)return'';return{ka:'Klinikassistent',tp:'Tandplejer',tl:'Tandlæge',ov:''}[asbRole(e)];};
+  // Samtaleliste
+  let list='<div class="ch-list"><div class="ch-list-head"><h2 style="margin:0;font-size:20px;font-weight:700">Beskeder</h2>'
+    +'<label class="ch-new" title="Ny besked"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'
+    +'<select aria-label="Ny besked til" onchange="chatNewPick(this)"><option value="">Ny besked til …</option>'
+    +EMPLOYEES.filter(e=>!e.isAdmin&&e.canLogin&&e.id!=='test').sort(byEmpName).map(e=>'<option value="'+e.id+'">'+chatEsc(e.name)+'</option>').join('')+'</select></label></div>'
+    +'<div class="ch-items">';
+  if(!ids.length)list+='<div class="ch-empty" style="padding:20px">Ingen samtaler endnu. Start en med blyanten.</div>';
+  ids.forEach(id=>{
+    const g=groups[id],last=g[g.length-1];
+    const unread=g.some(m=>m.toId==='louise'&&!(m.readBy||[]).includes('louise'));
+    const {bg,tc}=colorOf(id);
+    const e=empOf(id);
+    const name=e?e.name:(last.fromId==='louise'?last.toName:last.fromName);
+    list+='<button class="ch-conv'+(id===sel?' on':'')+(unread?' unread':'')+'" onclick="chatOpen(\''+id+'\')">'
+      +'<span class="ch-av xl" style="background:'+bg+';color:'+tc+'">'+chatEsc(e?e.initials:name.slice(0,2).toUpperCase())+'</span>'
+      +'<span class="ch-conv-txt"><span class="ch-conv-top"><span class="ch-conv-name">'+chatEsc(name)+'</span><span class="ch-conv-time">'+chatListTime(last.createdAt)+'</span></span>'
+      +'<span class="ch-conv-prev">'+(last.fromId==='louise'?'Dig: ':'')+chatEsc(last.text)+'</span></span>'
+      +(unread?'<span class="ch-dot"></span>':'')+'</button>';
+  });
+  list+='</div></div>';
+  // Tråd
+  let thread='';
+  if(sel){
+    const g=groups[sel]||[];
+    await chatMarkRead(g,'louise');
+    const e=empOf(sel);const {bg,tc}=colorOf(sel);
+    window._chatSel=sel;
+    thread=chatThreadHtml(g,'louise',{name:e?e.name:sel,sub:roleName(sel),initials:e?e.initials:'?',bg,tc},
+      {canDelete:true,back:isMobile?'chatBack()':'',inputPh:'Skriv til '+(e?e.name.split(' ')[0]:''),sendFn:'chatSendAdmin'});
+    chatAfterRender(!isMobile);
+  }else{
+    thread='<div class="ch-thread"><div class="ch-empty" style="margin:auto">Vælg en samtale</div></div>';
+  }
+  if(isMobile)return'<div class="ch-wrap mobile">'+(window._chatThread&&sel?thread:list)+'</div>';
+  return'<div class="ch-wrap">'+list+thread+'</div>';}
+async function chatSendAdmin(){
+  const el=document.getElementById('ch-text');
+  const text=(el?.value||'').trim();
+  if(!text)return;
+  const id=window._chatSel;const e=EMPLOYEES.find(x=>x.id===id);
+  if(!id||!e){toast('Vælg en medarbejder');return;}
+  el.value='';
+  try{await sendMessage('louise','Louise',id,e.name,text);}
+  catch(err){el.value=text;toast('Kunne ikke sende: '+err.message);return;}
+  window._messages=await loadMessages('louise',true);
+  render();}
+
+// --- Medarbejder ---
+async function renderEmpMessages(){
+  try{window._messages=await loadMessages(currentUser.id,false);}catch(e){console.error(e);}
+  const msgs=(window._messages||[]).filter(m=>m.fromId===currentUser.id||m.toId===currentUser.id)
+    .sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+  await chatMarkRead(msgs,currentUser.id);
+  const adm=EMPLOYEES.find(e=>e.id==='louise')||{initials:'LB'};
+  const ci=empIndex('louise');const {bg,tc}=empColor(ci>=0?ci:0);
+  chatAfterRender(true);
+  return'<div class="ch-wrap single">'+chatThreadHtml(msgs,currentUser.id,{name:'Louise',sub:'Administrator',initials:adm.initials||'LB',bg,tc},
+    {canDelete:false,back:'',inputPh:'Skriv til Louise',sendFn:'chatSendEmp'})+'</div>';}
+async function chatSendEmp(){
+  const el=document.getElementById('ch-text');
+  const text=(el?.value||'').trim();
+  if(!text)return;
+  el.value='';
+  try{await sendMessage(currentUser.id,currentUser.name,'louise','Louise',text);}
+  catch(err){el.value=text;toast('Kunne ikke sende: '+err.message);return;}
+  window._messages=await loadMessages(currentUser.id,false);
+  render();}
+
+// ------------------------------------------------------------
+// APP (PWA): registrér service worker, så siden kan installeres
+// som app på telefonen. Se sw.js – den cacher intet.
+// ------------------------------------------------------------
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(e=>console.warn('SW:',e));});
+}
+
+// ------------------------------------------------------------
+// Registrér fravær fra planen i HR (fra "Til opfølgning")
+// Forudfylder type, datoer (sammenhængende dage samme uge) og
+// timer (ud fra tidsrum i planens note, fx "12.30-14.00").
+// ------------------------------------------------------------
+const SCH_HR_OPTS=[
+  {v:'vacation',l:'Ferie',hours:false},
+  {v:'week6',l:'6. ferieuge',hours:true},
+  {v:'fritvalg',l:'Fritvalgskonto',hours:true},
+  {v:'flex',l:'Afspadsering',hours:true},
+  {v:'course',l:'Kursusdag',hours:false},
+  {v:'other',l:'Andet fravær',hours:false}
+];
+function schDefaultHrType(t){return{'fri/ferie':'vacation','fritvalg':'fritvalg','kursus':'course','afspadsering':'flex'}[t]||'other';}
+function schHoursFromNote(note){
+  const m=String(note||'').match(/(\d{1,2})[.:](\d{2})\s*-\s*(\d{1,2})[.:](\d{2})/);
+  if(!m)return null;
+  const h=((+m[3])*60+(+m[4])-(+m[1])*60-(+m[2]))/60;
+  return h>0?Math.round(h*100)/100:null;}
+function schOpenHrReg(ii){
+  const it=(window._schInfo||[])[ii];if(!it)return;
+  const wk=SCH_CACHE[window._schWeek];
+  // Udvid til sammenhængende dage med samme fravær, der heller ikke er registreret
+  let to=it.dato;
+  const start=SCH_DAYS.indexOf(it.dk);
+  for(let k=start+1;k<SCH_DAYS.length;k++){
+    const d=wk.days[SCH_DAYS[k]];
+    if(!d||d.lukket)break;
+    const same=(d.fravaer||[]).some(x=>schSameName(x.person,it.person)&&x.type===it.abs.type);
+    if(!same||schHrAbsence(it.empId,d.dato).length)break;
+    to=d.dato;
+  }
+  const def=schDefaultHrType(it.abs.type);
+  const hrs=schHoursFromNote(it.abs.note);
+  window._schHrReg={empId:it.empId,person:it.person};
+  schModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">'
+    +'<div style="font-size:15px;font-weight:600">Registrér i HR · '+esc(it.person)+'</div><button class="btn-sm" onclick="schCloseModal()">Luk</button></div>'
+    +'<div class="info-box info-box-info" style="margin-bottom:12px">I planen: '+esc(it.abs.type)+(it.abs.note?' · '+esc(it.abs.note):'')+'</div>'
+    +'<div class="form-group"><label class="form-label" for="hr-type">Type</label><select id="hr-type" onchange="schHrTypeChange()">'
+    +SCH_HR_OPTS.map(o=>'<option value="'+o.v+'"'+(o.v===def?' selected':'')+'>'+o.l+'</option>').join('')+'</select></div>'
+    +'<div id="hr-other-field" class="form-group" style="display:'+(def==='other'?'block':'none')+'"><label class="form-label" for="hr-other">Hvad slags fravær</label><select id="hr-other"><option value="andet">Andet</option><option value="laege">Læge</option><option value="sygehus">Sygehus</option><option value="boern">Børn</option></select></div>'
+    +'<div class="form-row"><div class="form-group"><label class="form-label" for="hr-from">Fra dato</label><input type="date" id="hr-from" value="'+it.dato+'"></div>'
+    +'<div class="form-group"><label class="form-label" for="hr-to">Til dato</label><input type="date" id="hr-to" value="'+to+'"></div></div>'
+    +'<div id="hr-hours-field" class="form-group" style="display:'+(SCH_HR_OPTS.find(o=>o.v===def).hours?'block':'none')+'"><label class="form-label" for="hr-hours">Timer</label><input type="number" id="hr-hours" step="0.25" min="0" value="'+(hrs||'')+'" placeholder="fx 7.4"></div>'
+    +'<div class="form-group"><label class="form-label" for="hr-note">Bemærkning</label><input type="text" id="hr-note" value="Fra arbejdsplanen, uge '+schParseKey(window._schWeek).w+'"></div>'
+    +'<div style="display:flex;gap:8px"><button class="btn btn-primary" style="flex:1" onclick="schSubmitHrReg()">Registrér som godkendt</button>'
+    +'<button class="btn btn-secondary" style="flex:1" onclick="schCloseModal();openEmpFromSidebar(\''+it.empId+'\')">Gå til medarbejder</button></div>');}
+function schHrTypeChange(){
+  const t=document.getElementById('hr-type').value;
+  document.getElementById('hr-hours-field').style.display=SCH_HR_OPTS.find(o=>o.v===t).hours?'block':'none';
+  document.getElementById('hr-other-field').style.display=t==='other'?'block':'none';}
+async function schSubmitHrReg(){
+  const st=window._schHrReg;if(!st)return;
+  const emp=getEmpById(st.empId);if(!emp){toast('Medarbejderen findes ikke i HR');return;}
+  const type=document.getElementById('hr-type').value;
+  const from=document.getElementById('hr-from').value,to=document.getElementById('hr-to').value;
+  const opt=SCH_HR_OPTS.find(o=>o.v===type);
+  const hours=parseFloat(document.getElementById('hr-hours').value||0);
+  const note=(document.getElementById('hr-note').value||'').trim();
+  if(!from||!to){toast('Vælg datoer');return;}
+  if(to<from){toast('Slutdato skal være efter startdato');return;}
+  if(opt.hours&&!(hours>0)){toast('Skriv antal timer');return;}
+  const req={userId:emp.id,userName:emp.name,type,from,to,days:calcDays(from,to),hours:opt.hours?hours:null,note,
+    status:'approved',createdAt:new Date().toISOString(),registeredByAdmin:true};
+  if(type==='other')req.otherType=document.getElementById('hr-other').value;
+  try{await saveRequest(req);}catch(e){toast('Kunne ikke gemme: '+e.message);return;}
+  allRequests.push(req);
+  schCloseModal();
+  toast(opt.l+' registreret for '+emp.name.split(' ')[0]+' ✓');
+  window._schInfoOpen=true;
+  render();}
+
+// ------------------------------------------------------------
+// Ret planens fraværsliste for én dag (admin) – samme måde som
+// vagterne: klik på feltet, ret/slet/tilføj, Gem. Logges.
+// HR-registreringer vises kun til orientering og rettes i HR.
+// ------------------------------------------------------------
+const SCH_PLAN_ABS_TYPES=['fri/ferie','fast fri','fritvalg','kursus','afspadsering','hjemmearbejde','barsel','syg','barn syg','andet'];
+function schOpenAbsEdit(dk){
+  const wk=SCH_CACHE[window._schWeek];if(!wk)return;
+  const day=wk.days[dk];if(!day||day.lukket)return;
+  window._schAbsEdit={dk,draft:JSON.parse(JSON.stringify(day.fravaer||[])).sort((a,b)=>String(a.person).localeCompare(String(b.person),'da'))};
+  schRenderAbsEdit();}
+function schRenderAbsEdit(){
+  const st=window._schAbsEdit;if(!st)return;
+  const day=SCH_CACHE[window._schWeek].days[st.dk];
+  const hr=[];
+  EMPLOYEES.filter(e=>e.id!=='test').forEach(e=>schHrAbsence(e.id,day.dato).forEach(r=>hr.push(e.name.split(' ')[0]+': '+schHrLabel(r))));
+  schModal('<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">'
+    +'<div style="font-size:15px;font-weight:600">Fravær i planen · '+SCH_DAYNAMES[st.dk]+' '+schShortDate(day.dato)+'</div>'
+    +'<button class="btn-sm" onclick="schCloseModal()">Luk</button></div>'
+    +'<div style="font-size:12px;color:#888;margin-bottom:12px">Note er valgfri, fx et tidsrum som 12.30-14.00.</div>'
+    +(st.draft.length?'':'<div style="font-size:13px;color:#888;margin-bottom:8px">Ingen fravær i planen denne dag.</div>')
+    +st.draft.map((a,i)=>'<div style="display:grid;grid-template-columns:1.2fr 1.1fr 1.2fr auto;gap:6px;margin-bottom:6px;align-items:center">'
+      +'<input type="text" list="sch-persons" aria-label="Person" placeholder="Person" value="'+esc(a.person||'')+'" onchange="window._schAbsEdit.draft['+i+'].person=this.value.trim()">'
+      +'<select aria-label="Type" onchange="window._schAbsEdit.draft['+i+'].type=this.value">'
+        +SCH_PLAN_ABS_TYPES.concat(SCH_PLAN_ABS_TYPES.includes(a.type)?[]:[a.type]).map(t=>'<option'+(t===a.type?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
+      +'<input type="text" aria-label="Note" placeholder="Note" value="'+esc(a.note||'')+'" onchange="window._schAbsEdit.draft['+i+'].note=this.value.trim()">'
+      +'<button class="btn-sm btn-danger" aria-label="Fjern" onclick="window._schAbsEdit.draft.splice('+i+',1);schRenderAbsEdit()">✕</button></div>').join('')
+    +'<button class="btn-sm" onclick="window._schAbsEdit.draft.push({person:\'\',type:\'fri/ferie\'});schRenderAbsEdit()">+ Tilføj</button>'
+    +(hr.length?'<div style="margin-top:14px;font-size:12px;color:#1a4fa8;background:#e8f0fd;border-radius:8px;padding:8px 10px"><b>Registreret i HR (rettes i HR):</b><br>'+hr.map(esc).join('<br>')+'</div>':'')
+    +schPersonList()
+    +'<div style="display:flex;gap:8px;margin-top:18px">'
+    +'<button class="btn btn-primary" style="flex:1" onclick="schSaveAbsEdit()">Gem</button>'
+    +'<button class="btn btn-secondary" style="flex:1" onclick="schCloseModal()">Annuller</button></div>');}
+async function schSaveAbsEdit(){
+  const st=window._schAbsEdit;if(!st)return;
+  const key=window._schWeek,wk=SCH_CACHE[key],day=wk.days[st.dk];
+  const clean=st.draft.filter(a=>a.person).map(a=>{const o={person:a.person,type:a.type||'andet'};if(a.note)o.note=a.note;if(a.raekke)o.raekke=a.raekke;return o;});
+  let restored=[];
+  (day.fravaer||[]).forEach(a=>{
+    if(!a.raekke)return;
+    if(clean.some(c=>c.raekke&&schSameName(c.person,a.person)))return;
+    if(schRestoreRow(day,a.raekke))restored.push(a.raekke.row.navn);
+  });
+  const desc=l=>l.map(a=>a.person+' '+a.type).join(', ')||'ingen';
+  const before=desc(day.fravaer||[]);
+  day.fravaer=clean;
+  try{await schSaveWeek(key,wk,SCH_DAYNAMES[st.dk]+' · Fravær: '+before+' → '+desc(clean)+(restored.length?' · række sat tilbage: '+restored.join(', '):''));}
+  catch(e){toast('Kunne ikke gemme: '+e.message);await schLoadWeek(key,true);return;}
+  schCloseModal();toast(restored.length?restored.join(', ')+' er sat tilbage i planen ✓':'Gemt ✓');render();}
+
+// ------------------------------------------------------------
+// Hent ugen som Word-dokument (.docx), bygget direkte i browseren
+// (WordprocessingML + en lille zip-funktion, intet bibliotek).
+// Liggende A4, én tabel pr. dag + fravær, farver som i planen.
+// ------------------------------------------------------------
+function docxZip(files){
+  const enc=new TextEncoder();
+  const crcT=new Uint32Array(256);
+  for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;crcT[n]=c>>>0;}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;};
+  const parts=[],central=[];let off=0;
+  const u16=v=>[v&255,(v>>>8)&255],u32=v=>[v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];
+  files.forEach(f=>{
+    const name=enc.encode(f.name),data=enc.encode(f.data),c=crc(data);
+    const head=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0)]);
+    parts.push(head,name,data);
+    central.push(new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),name);
+    off+=head.length+name.length+data.length;
+  });
+  const cdSize=central.reduce((s,x)=>s+x.length,0);
+  const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(cdSize),...u32(off),...u16(0)]);
+  return new Blob([...parts,...central,end],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});}
+function docxEsc(s){return String(s===undefined||s===null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function docxRun(t,o){o=o||{};
+  return'<w:r><w:rPr>'+(o.b?'<w:b/>':'')+(o.i?'<w:i/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+(o.sz||22)+'"/></w:rPr><w:t xml:space="preserve">'+docxEsc(t)+'</w:t></w:r>';}
+function docxP(runs,o){o=o||{};
+  return'<w:p><w:pPr><w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'"/>'+(o.keep?'<w:keepNext/>':'')+'</w:pPr>'+runs+'</w:p>';}
+function docxCell(paras,width,fill){
+  return'<w:tc><w:tcPr><w:tcW w:w="'+width+'" w:type="dxa"/>'+(fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+fill+'"/>':'')+'</w:tcPr>'+(paras||docxP(''))+'</w:tc>';}
+function schExportWord(){
+  const key=window._schWeek,wk=SCH_CACHE[key];
+  if(!wk){toast('Der er ingen plan for denne uge');return;}
+  const{w,y}=schParseKey(key);
+  const fill={dl:'E6F1FB',tp:'EEEDFE',st:'FAEEDA',re:'FBEAF0',ko:'F3E3E8',oe:'F2F2F2',ka:''};
+  const W=[3700,6050,6050];
+  const vagtParas=list=>(list&&list.length?list:[null]).map(v=>{
+    if(!v)return docxP('');
+    if(!v.person)return docxP(docxRun(v.note||'',{i:true,color:'666666'}));
+    return docxP(docxRun(v.person+' ',{b:true})+docxRun(tfmt(v.fra)+'–'+tfmt(v.til))+(v.note?docxRun(' ('+v.note+')',{i:true,color:'666666'}):''));
+  }).join('');
+  const border='<w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(b=>'<w:'+b+' w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>').join('')+'</w:tblBorders>';
+  // Én side pr. dag: lille ugelinje øverst, stor dagsoverskrift, tabel, fravær
+  let body='';
+  const weekLine=schWeekTitle(key)+' · '+(w%2===0?'Lige':'Ulige')+' uge · Rulleplan '+wk.rulleplan+' · Udskrevet '+new Date().toLocaleDateString('da-DK');
+  SCH_DAYS.forEach((dk,i)=>{
+    const day=wk.days[dk]||{dato:schDayDate(key,i)};
+    const dateTxt=new Date(day.dato+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'long',year:'numeric'});
+    if(i>0)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+    body+=docxP(docxRun(weekLine,{color:'666666',sz:18}),{after:80})
+      +docxP(docxRun(SCH_DAYNAMES[dk]+' '+dateTxt,{b:true,sz:36}),{after:160,keep:true});
+    if(day.lukket){body+=docxP(docxRun('Klinikken er lukket – '+(day.aarsag||''),{i:true,color:'A85020',sz:28}));return;}
+    const rows=[...(day.raekker||[])].sort((a,b)=>(SCH_TYPE_ORDER[a.type]??9)-(SCH_TYPE_ORDER[b.type]??9));
+    let t='<w:tbl><w:tblPr><w:tblW w:w="'+(W[0]+W[1]+W[2])+'" w:type="dxa"/>'+border+'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr>'
+      +'<w:tblGrid>'+W.map(x=>'<w:gridCol w:w="'+x+'"/>').join('')+'</w:tblGrid>';
+    t+='<w:tr><w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>'+docxCell(docxP(''),W[0],'EFEFEF')+docxCell(docxP(docxRun('Formiddag',{b:true,sz:20})),W[1],'EFEFEF')+docxCell(docxP(docxRun('Eftermiddag',{b:true,sz:20})),W[2],'EFEFEF')+'</w:tr>';
+    rows.forEach(r=>{
+      const k=r.type==='tandlaege'||r.type==='kirurg'?'dl':r.type==='tandplejer'?'tp':schRowCls(r);
+      const label=docxP(docxRun(r.navn,{b:true}))+(r.tid?docxP(docxRun(tfmt(r.tid.fra)+'–'+tfmt(r.tid.til),{color:'555555',sz:20})):'');
+      t+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+docxCell(label,W[0],fill[k])+docxCell(vagtParas(r.fm),W[1])+docxCell(vagtParas(r.em),W[2])+'</w:tr>';
+    });
+    body+=t+'</w:tbl>';
+    const groups={};
+    (day.fravaer||[]).filter(a=>a.type!=='barsel').forEach(a=>{(groups[a.type]=groups[a.type]||[]).push(a.person+(a.note?' ('+a.note+')':''));});
+    const bits=Object.keys(groups).map(tp=>tp.charAt(0).toUpperCase()+tp.slice(1)+': '+groups[tp].sort((a,b)=>a.localeCompare(b,'da')).join(', '));
+    if(day.praktikant)bits.push('Praktikant: '+day.praktikant.person);
+    if(bits.length)body+=docxP(docxRun('Fravær',{b:true,color:'7A1F1F'}),{before:200,after:40})+bits.map(b=>docxP(docxRun(b,{color:'7A1F1F'}),{after:20})).join('');
+  });
+  const sect='<w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850" w:header="400" w:footer="400" w:gutter="0"/></w:sectPr>';
+  const doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+sect+'</w:body></w:document>';
+  const styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:sz w:val="22"/><w:lang w:val="da-DK"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>';
+  const blob=docxZip([
+    {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'},
+    {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:'word/_rels/document.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+    {name:'word/document.xml',data:doc},
+    {name:'word/styles.xml',data:styles}
+  ]);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='Uge '+w+' - '+(w%2===0?'Lige':'Ulige')+' uge rulleplan '+wk.rulleplan+' '+y+'.docx';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  toast('Uge '+w+' hentet som Word ✓');}
 </script>
 </body>
 </html>
